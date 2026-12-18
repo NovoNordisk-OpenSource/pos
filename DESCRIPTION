@@ -1,0 +1,43 @@
+Package: pos
+Title: Probability of Success Across Outcomes, Priors, and Criteria
+Version: 0.2.0
+Authors@R: c(
+    person("Jonas", "Lindeløv", , "jkvd@novonordisk.com", role = c("aut", "cre")),
+    person("Benjamin Hilligsøe", "Harvey", , , role = c("aut")),
+    person("Novo Nordisk A/S", role = "cph")
+  )
+Description: Calculate probability of success, also called assurance, for
+    continuous, binary, count, and time-to-event outcomes. This generalizes
+    classical power, expected power, and Bayesian predictive power, which are
+    recovered as special cases. Success can be statistical significance, a
+    relevance criterion, or both. Also supports joint probability of success
+    across correlated outcomes and studies, and plotting. Vectorized
+    closed-form solutions are fast, which makes it practical to scan designs
+    and assumptions or solve for sample size. Simulation-based variants accept
+    arbitrary priors on all parameters.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-US
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+Imports:
+    distributional (>= 0.3.0),
+    graphics,
+    grDevices,
+    mvtnorm (>= 1.1.0),
+    stats,
+    utils
+Suggests:
+    bayesmeta (>= 3.5.0),
+    PASSED (>= 1.2.0),
+    pwr (>= 1.3.0),
+    pwrss (>= 0.3.0),
+    RBesT (>= 1.6.0),
+    rpact (>= 3.0.0),
+    testthat (>= 3.0.0)
+URL: https://novonordisk-opensource.github.io/pos/, https://github.com/NovoNordisk-OpenSource/pos
+BugReports: https://github.com/NovoNordisk-OpenSource/pos/issues
+Config/Needs/website: ggplot2, scales, tibble
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.0

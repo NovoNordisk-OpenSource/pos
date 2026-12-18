@@ -1,0 +1,127 @@
+---
+title: "Count outcomes"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(fig.show = "hold", collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4, dpi = 120)
+set.seed(42)
+```
+
+Count outcomes are the number of events per participant, e.g. exacerbations, falls, hospital admissions, or defects per unit. {pos} has four functions to compute their Probability of Success (PoS):
+
+| Function | `effect` | Typical analysis |
+|---|---|---|
+| `pos::negbin_rr()` | log rate ratio, `log(mean1/mean2)` | Negative binomial regression |
+| `pos::negbin_rd()` | rate difference, `mean1 - mean2` | Wald test on the rate difference |
+| `pos::poisson_rr()` | log rate ratio | Poisson regression |
+| `pos::poisson_rd()` | rate difference | Wald test on the rate difference |
+
+The examples use `direction = "less"`, since fewer events is typically better in clinical trials. So a beneficial `effect` is negative.
+
+## Rate ratio
+
+Say that group 2 (control) has 1.6 events per year, the trial runs for one year, and the expected rate ratio is 0.7 (a 30% reduction) with a standard error (SE) of 0.15 on the log scale. Here, `mean2` is the expected number of events per participant over the follow-up, i.e., rate times duration. `dispersion` is the overdispersion parameter $\phi$ in $\mathrm{Var}(Y) = \mu + \phi\mu^2$:
+
+```{r}
+pos::negbin_rr(
+  effect = log(0.7), effect_sd = 0.15,  # Normal(log(0.7), 0.15)
+  mean2 = 1.6 * 1,   # Group 2 rate x follow-up time
+  dispersion = 0.8,  # Overdispersion phi = 1/theta
+  n1 = 150,          # 150 in each of two groups (n2=n1 by default)
+  direction = "less",
+  plot = TRUE
+)
+```
+
+
+::: tip
+A negative binomial regression of earlier data gives all the inputs: `effect` and `effect_sd` are the treatment coefficient and its SE, `mean2` is the fitted mean in group 2, and `dispersion` is $\phi = 1/\theta$, where $\theta$ is what `MASS::glm.nb()` reports as `theta` and `rnbinom()` takes as `size`. SAS `PROC GENMOD` reports $\phi$ directly.
+:::
+
+## Follow-up time
+
+Longer follow-up increases `mean2` and hence the information per participant. But with overdispersion, the returns diminish quickly:
+
+```{r}
+years = c(0.5, 1, 2, 3, 4)
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6 * years, dispersion = 0.8, n1 = 150, direction = "less")
+```
+
+## Don't ignore overdispersion
+
+`pos::poisson_rr()` is `negbin_rr()` with `dispersion = 0`. Using it when the data are overdispersed overestimates PoS:
+
+```{r}
+pos::poisson_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, n1 = 150, direction = "less")
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, n1 = 150, direction = "less")
+```
+
+## Requiring a relevant effect
+
+Use `crit_value` to also require that the observed rate reduction exceeds, say, 30%:
+
+```{r}
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, n1 = 150, direction = "less", crit_value = log(0.7), plot = TRUE)
+```
+
+The plot shows that `crit_value` is now the dominating success criterion. A less strict `crit_value` may not change anything, because significance already requires a large observed effect in this design.
+
+For a non-inferiority test with a rate ratio margin of 1.25, use `null_value = log(1.25)`. See [Defining success](success.html).
+
+## Uncertain group 2 rate and overdispersion
+
+Both `mean2` and `dispersion` are often poorly known from historical data. `pos::negbin_rr_sim()` accepts a prior on any parameter:
+
+```{r}
+library(distributional)
+pos::negbin_rr_sim(
+  effect = dist_normal(log(0.7), 0.15),        # Same prior as above
+  mean2 = dist_lognormal(log(1.6), 0.2),       # Group 2 rate centered on 1.6
+  dispersion = dist_lognormal(log(0.8), 0.4),  # Overdispersion centered on 0.8
+  n1 = 150,
+  direction = "less",
+  plot = TRUE
+)
+```
+
+Notice how uncertainty in `mean2` and `dispersion` causes the success threshold to vary. Read more about [the interpretation of {pos} plots](plotting.html).
+
+[`RBesT`](https://opensource.nibr.com/RBesT/) mixtures are accepted too, so meta-analytic-predictive (MAP) priors from `RBesT::gMAP()` can be plugged in directly. Here a robust mixture on the effect (80% informative, 20% vague) and a gamma prior on the group 2 rate:
+
+```{r}
+pos::negbin_rr_sim(
+  effect = RBesT::mixnorm(inf = c(0.8, log(0.7), 0.15), rob = c(0.2, 0, 0.5), sigma = 1),
+  mean2 = RBesT::mixgamma(c(1, 32, 20)),  # shape 32, rate 20, i.e., mean 1.6
+  dispersion = 0.8,
+  n1 = 150,
+  direction = "less"
+)
+```
+
+The vague component pulls PoS down. See [Simulation and priors](simulation.html) for more.
+
+## Rate difference
+
+`pos::negbin_rd()` tests the absolute difference in rates. Here, the expected reduction from 1.6 to 1.1 events:
+
+```{r}
+pos::negbin_rd(effect = -0.5, effect_sd = 0.2, mean2 = 1.6, dispersion = 0.8, n1 = 150, direction = "less")
+```
+
+It requires `mean1 = mean2 + effect > 0`.
+
+## One-sample tests
+
+Set `n2 = Inf` to compare against a known rate, e.g. a historical event rate. An infinite group 2 has no sampling error, so `mean2` acts as a known point value and `effect` is group 1's log rate ratio relative to it:
+
+```{r}
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, n1 = 100, n2 = Inf, direction = "less")
+```
+
+## Sample size
+
+```{r}
+pos::negbin_rr_n(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, pos = 0.8, direction = "less")
+```
+
+See [Sample size](sample-size.html). Derivations of the standard errors are in [Mathematics](mathematics.html#negative_binomial_rate_ratio).

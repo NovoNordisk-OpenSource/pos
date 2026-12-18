@@ -1,0 +1,10 @@
+# Folders
+dev/*
+!dev/TERMINOLOGY.md
+!dev/prompt-*
+/figure/
+
+# Files
+.Rproj.user
+AGENTS.md
+docs

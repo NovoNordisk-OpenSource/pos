@@ -1,0 +1,34 @@
+---
+"on":
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    branches:
+      - main
+      - master
+  release:
+    types:
+      - published
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+name: R-CMD-check
+jobs:
+  check-current-version:
+    name: Check current version
+    uses: >- # v0.1.3
+      NovoNordisk-OpenSource/r.workflows/.github/workflows/check_current_version.yaml@b656df219de0117f1098db11a51c41625c12444e
+  pkgdown:
+    name: Pkgdown site
+    uses: >- # v0.1.3
+      NovoNordisk-OpenSource/r.workflows/.github/workflows/pkgdown.yaml@b656df219de0117f1098db11a51c41625c12444e
+  coverage:
+    name: Coverage report
+    uses: >- # v0.1.3
+      NovoNordisk-OpenSource/r.workflows/.github/workflows/coverage.yaml@b656df219de0117f1098db11a51c41625c12444e
+    secrets: inherit # Required if use_codecov below is true, in order to access organisational codecov token
+    with:
+      use_codecov: true

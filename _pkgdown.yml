@@ -1,0 +1,126 @@
+url: https://novonordisk-opensource.github.io/pos/
+
+development:
+  mode: auto
+
+template:
+  bootstrap: 5
+  math-rendering: katex
+  params:
+    bootswatch: flatly  # Theme
+
+home:
+  sidebar:
+    # pkgdown hides README badges in release mode, so show them as a custom section
+    structure: [links, license, community, citation, authors, status]
+    components:
+      status:
+        title: Status
+        text: >
+          [![R-CMD-check](https://github.com/NovoNordisk-OpenSource/pos/actions/workflows/check_and_co.yaml/badge.svg?branch=main)](https://github.com/NovoNordisk-OpenSource/pos/actions/workflows/check_and_co.yaml)
+          [![Codecov](https://codecov.io/gh/NovoNordisk-OpenSource/pos/branch/main/graph/badge.svg)](https://app.codecov.io/gh/NovoNordisk-OpenSource/pos)
+          [![CRAN status](https://img.shields.io/cran/v/pos)](https://CRAN.R-project.org/package=pos)
+
+navbar:
+  components:
+    linkedin:
+      icon: fab fa-linkedin
+      href: https://www.linkedin.com/in/jonaskl
+      aria-label: LinkedIn
+    bluesky:
+      icon: fab fa-bluesky
+      href: https://bsky.app/profile/jonaslindeloev.bsky.social
+      aria-label: Bluesky
+    endpoints:
+      text: Outcome types
+      menu:
+      - text: Continuous outcomes
+        href: articles/continuous.html
+      - text: Binary outcomes
+        href: articles/binary.html
+      - text: Count outcomes
+        href: articles/count.html
+      - text: Time-to-event outcomes
+        href: articles/survival.html
+    usage:
+      text: General use
+      menu:
+      - text: Defining success
+        href: articles/success.html
+      - text: Simulation and priors
+        href: articles/simulation.html
+      - text: Joint PoS across studies and endpoints
+        href: articles/joint.html
+      - text: Plotting
+        href: articles/plotting.html
+    applications:
+      text: Applications
+      menu:
+      - text: Sample size
+        href: articles/sample-size.html
+      - text: Utility
+        href: articles/utility.html
+    theory:
+      text: Theory
+      menu:
+      - text: Mathematics and special cases
+        href: articles/mathematics.html
+      - text: Validation against other packages
+        href: articles/validation.html
+  structure:
+    left: [endpoints, applications, usage, theory, reference, news]
+    right: [search, linkedin, bluesky, github]
+
+
+articles:
+- title: Outcome types
+  desc: One article per outcome type, from closed-form PoS to simulation with uncertain nuisance parameters.
+  contents:
+  - continuous
+  - binary
+  - count
+  - survival
+- title: Applications
+  desc: Using PoS to plan studies and guide decisions.
+  contents:
+  - sample-size
+  - utility
+- title: General use
+  desc: Features shared by all outcome types.
+  contents:
+  - success
+  - simulation
+  - joint
+  - plotting
+- title: Theory
+  desc: Derivations, assumptions, and validation.
+  contents:
+  - mathematics
+  - validation
+
+
+reference:
+- title: Continuous outcomes
+  desc: Mean difference (z-test; approximates t-test and ANCOVA).
+  contents:
+  - normal_diff
+- title: Binary outcomes
+  desc: Odds ratio, risk ratio, and risk difference.
+  contents:
+  - binom_or
+  - binom_rr
+  - binom_rd
+- title: Count outcomes
+  desc: Rate ratio and rate difference for negative binomial and Poisson outcomes.
+  contents:
+  - negbin_rr
+  - negbin_rd
+  - poisson_rr
+  - poisson_rd
+- title: Time-to-event outcomes
+  desc: Hazard ratio (log-rank, Cox PH). Sample size is in events, not participants.
+  contents:
+  - surv_hr
+- title: Joint PoS across studies and endpoints
+  contents:
+  - joint

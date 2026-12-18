@@ -1,0 +1,19 @@
+# Folders
+^\.github$
+^dev$
+^docs$
+^figure$
+^man-roxygen$
+^pkgdown$
+^vignettes$
+
+# Files
+^\.lintr$
+^\.lycheeignore$
+.Rproj.user
+_pkgdown.yml
+AGENTS.md
+^cran-comments\.md$
+^LICENSE\.md$
+pos.Rproj
+README.Rmd
