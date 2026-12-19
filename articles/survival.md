@@ -6,8 +6,8 @@ ratio. This covers the log-rank test, the Cox proportional hazards score
 and Wald tests, and the exponential likelihood ratio test, which are
 asymptotically equivalent under proportional hazards. The log-rank test
 applies only to superiority (`null_value = 0`); for non-inferiority, use
-the Wald test (see [Non-inferiority](#non-inferiority)). It defaults to
-`direction = "less"`, i.e., `HR < 1` is a benefit.
+the Wald test (see [Non-inferiority](#non-inferiority)). The examples
+use `direction = "less"`, i.e., `HR < 1` is a benefit.
 
 **Sample size is in events, not participants.** The standard error (SE)
 depends only on the number of events, so
@@ -29,7 +29,7 @@ reproduces the Schoenfeld formula):
 
 ``` r
 
-pos::surv_hr(effect = log(0.7), effect_sd = 0.12, events1 = 150, plot = TRUE)
+pos::surv_hr(effect = log(0.7), effect_sd = 0.12, events1 = 150, direction = "less", plot = TRUE)
 #> [1] 0.7831199
 ```
 
@@ -45,7 +45,7 @@ packages](https://novonordisk-opensource.github.io/pos/articles/validation.md)):
 
 ``` r
 
-pos::surv_hr(effect = log(0.7), effect_sd = 0.12, events1 = 200, events2 = 100)
+pos::surv_hr(effect = log(0.7), effect_sd = 0.12, events1 = 200, events2 = 100, direction = "less")
 #> [1] 0.7518099
 ```
 
@@ -59,7 +59,7 @@ of events is about 2 \cdot 0.7 / (2 \cdot 0.7 + 1) = 0.58 instead of
 ``` r
 
 q = 2 * 0.7 / (2 * 0.7 + 1)
-pos::surv_hr(effect = log(0.7), effect_sd = 0.12, events1 = q * 300, events2 = (1 - q) * 300)
+pos::surv_hr(effect = log(0.7), effect_sd = 0.12, events1 = q * 300, events2 = (1 - q) * 300, direction = "less")
 #> [1] 0.7758659
 ```
 
@@ -77,7 +77,7 @@ returns the number of events in group 1 needed for a target PoS:
 
 ``` r
 
-events1 = pos::surv_hr_n(effect = log(0.7), effect_sd = 0.12, pos = 0.8)
+events1 = pos::surv_hr_n(effect = log(0.7), effect_sd = 0.12, pos = 0.8, direction = "less")
 events1
 #> [1] 160.5571
 ```
@@ -110,7 +110,8 @@ takes a prior on `events1` (and `events2` follows it by default):
 library(distributional)
 pos::surv_hr_sim(
   effect = dist_normal(log(0.7), 0.12),
-  events1 = dist_uniform(100, 200)
+  events1 = dist_uniform(100, 200),
+  direction = "less"
 )
 #> [1] 0.7749097
 ```
@@ -128,7 +129,7 @@ it does not apply here.
 
 ``` r
 
-pos::surv_hr(effect = log(1), effect_sd = 0.05, events1 = 300, null_value = log(1.3))
+pos::surv_hr(effect = log(1), effect_sd = 0.05, events1 = 300, direction = "less", null_value = log(1.3))
 #> [1] 0.8574297
 ```
 
@@ -141,7 +142,7 @@ group 1’s log hazard ratio relative to it:
 
 ``` r
 
-pos::surv_hr(effect = log(0.7), effect_sd = 0.12, events1 = 80, events2 = Inf)
+pos::surv_hr(effect = log(0.7), effect_sd = 0.12, events1 = 80, events2 = Inf, direction = "less")
 #> [1] 0.7991594
 ```
 

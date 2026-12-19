@@ -3,7 +3,7 @@
 
 negbin_rd() computes the Probability of Success (PoS) for negative binomial
 count outcomes, using a one-sided Wald z-test on the
-rate difference, defaulting to direction = &quot;less&quot; (group 1 rate &amp;lt; group 2 rate).
+rate difference.
 negbin_rd_n() finds the sample size in group 1 (n1) for a target PoS.
 negbin_rd_sim() is a Monte Carlo version in which any parameter may be a
 distributional or RBesT::mix*() object, and effect may
@@ -13,7 +13,7 @@ also be a bayesmeta fit (see Simulation inputs).
 
 negbin_rd() computes the Probability of Success (PoS) for negative binomial
 count outcomes, using a one-sided Wald z-test on the
-rate difference, defaulting to direction = &quot;less&quot; (group 1 rate &amp;lt; group 2 rate).
+rate difference.
 negbin_rd_n() finds the sample size in group 1 (n1) for a target PoS.
 negbin_rd_sim() is a Monte Carlo version in which any parameter may be a
 distributional or RBesT::mix*() object, and effect may
@@ -82,7 +82,7 @@ also be a bayesmeta fit (see Simulation inputs).
 
 <ul><li><p><code>negbin_rd()</code> computes the Probability of Success (PoS) for negative binomial
 count outcomes, using a one-sided Wald z-test on the
-rate difference, defaulting to <code>direction = "less"</code> (group 1 rate &lt; group 2 rate).</p></li>
+rate difference.</p></li>
 <li><p><code>negbin_rd_n()</code> finds the sample size in group 1 (<code>n1</code>) for a target PoS.</p></li>
 <li><p><code>negbin_rd_sim()</code> is a Monte Carlo version in which any parameter may be a
 <code><a href="https://pkg.mitchelloharawild.com/distributional/reference/distributional-package.html" class="external-link">distributional</a></code> or <code>RBesT::mix*()</code> object, and <code>effect</code> may
@@ -98,8 +98,8 @@ also be a <span class="pkg">bayesmeta</span> fit (see Simulation inputs).</p></l
 <span>  <span class="va">dispersion</span>,</span>
 <span>  <span class="va">n1</span>,</span>
 <span>  n2 <span class="op">=</span> <span class="va">n1</span>,</span>
+<span>  <span class="va">direction</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.025</span>,</span>
-<span>  direction <span class="op">=</span> <span class="st">"less"</span>,</span>
 <span>  null_value <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  crit_value <span class="op">=</span> <span class="va">null_value</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -113,8 +113,8 @@ also be a <span class="pkg">bayesmeta</span> fit (see Simulation inputs).</p></l
 <span>  <span class="va">dispersion</span>,</span>
 <span>  <span class="va">pos</span>,</span>
 <span>  n2 <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="va">direction</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.025</span>,</span>
-<span>  direction <span class="op">=</span> <span class="st">"less"</span>,</span>
 <span>  null_value <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  crit_value <span class="op">=</span> <span class="va">null_value</span>,</span>
 <span>  interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">10</span><span class="op">^</span><span class="fl">6</span><span class="op">)</span></span>
@@ -126,8 +126,8 @@ also be a <span class="pkg">bayesmeta</span> fit (see Simulation inputs).</p></l
 <span>  <span class="va">dispersion</span>,</span>
 <span>  <span class="va">n1</span>,</span>
 <span>  n2 <span class="op">=</span> <span class="va">n1</span>,</span>
+<span>  <span class="va">direction</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.025</span>,</span>
-<span>  direction <span class="op">=</span> <span class="st">"less"</span>,</span>
 <span>  null_value <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  crit_value <span class="op">=</span> <span class="va">null_value</span>,</span>
 <span>  ndraws <span class="op">=</span> <span class="fl">1e+05</span>,</span>
@@ -142,8 +142,7 @@ also be a <span class="pkg">bayesmeta</span> fit (see Simulation inputs).</p></l
 
 
 <dl><dt id="arg-effect">effect<a class="anchor" aria-label="anchor" href="#arg-effect"></a></dt>
-<dd><p>Rate difference <code>mean1 - mean2</code>. Negative for <code>direction = "less"</code>,
-positive for <code>direction = "greater"</code>.</p></dd>
+<dd><p>Prior mean of the true rate difference, <code>mean1 - mean2</code>.</p></dd>
 
 
 <dt id="arg-effect-sd">effect_sd<a class="anchor" aria-label="anchor" href="#arg-effect-sd"></a></dt>
@@ -176,17 +175,17 @@ use <code>dispersion = 0.5</code>. SAS <code>PROC GENMOD</code> reports \(\phi\)
 </ul></dd>
 
 
+<dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
+<dd><p>Direction of success, i.e., which side of the success threshold counts
+as success: <code>"greater"</code> if higher estimates are better, <code>"less"</code> if lower estimates are
+better. There is no default, since this depends on the endpoint. <code>effect</code>, <code>null_value</code>,
+<code>crit_value</code>, and the correlations in <code><a href="joint.html">joint()</a></code> keep their sign regardless of <code>direction</code>.</p></dd>
+
+
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
 <dd><p>One-sided significance level. Defaults to <code>0.025</code> (one side of
 a two-sided 5% test, per ICH E9). Set <code>alpha = 1</code> to use <code>crit_value</code> as
 the only success criterion (no significance requirement).</p></dd>
-
-
-<dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
-<dd><p>Direction of success: <code>"greater"</code> (estimate above the success threshold)
-or <code>"less"</code> (below). Defaults to the family's conventional direction. It only sets
-which side of the success threshold counts as success: <code>effect</code>, <code>null_value</code>,
-<code>crit_value</code>, and the correlations in <code><a href="joint.html">joint()</a></code> keep their sign regardless of <code>direction</code>.</p></dd>
 
 
 <dt id="arg-null-value">null_value<a class="anchor" aria-label="anchor" href="#arg-null-value"></a></dt>
@@ -227,7 +226,7 @@ while another fails. <code>plot = TRUE</code> also follows <code>invert</code>.<
 <dt id="arg-pos">pos<a class="anchor" aria-label="anchor" href="#arg-pos"></a></dt>
 <dd><p>PoS to achieve, in (0, 1). With <code>effect_sd &gt; 0</code>,
 PoS is capped as n grows (SE -&gt; 0), e.g. at
-\(\Phi((\delta - \max(\delta_0, \delta_{\mathrm{rel}}))/\sigma_{\mathrm{eff}})\) for <code>direction = "greater"</code>,
+\(\Phi((\delta - \max(\delta_0, c_{\mathrm{value}}))/\sigma_{\mathrm{eff}})\) for <code>direction = "greater"</code>,
 where \(\delta_0\) is <code>null_value</code>.
 PoS may also peak at a finite n and then fall towards the upper bound of <code>interval</code>
 (e.g. when <code>effect</code> is weaker than <code>crit_value</code>). The smallest n reaching <code>pos</code> is
@@ -256,9 +255,11 @@ The returned n1 is not rounded.</p></dd>
 arguments (standard R recycling rules apply).</p></li>
 <li><p><code>negbin_rd_n()</code> returns n1 (sample size in group 1).</p></li>
 <li><p><code>negbin_rd_sim()</code> returns a scalar PoS (<code>output = "pos"</code>), or (<code>output = "draws"</code>) a data
-frame with <code>ndraws</code> rows: the drawn parameters plus</p><ul><li><p><code>power</code>: power given the drawn values. Its mean is the PoS.</p></li>
-<li><p><code>se</code>: the standard error (SE) of the estimate given the drawn values.</p></li>
-<li><p><code>threshold</code>: the success threshold.</p></li>
+frame with <code>ndraws</code> rows: the drawn parameters (in argument order) plus</p><ul><li><p><code>se</code>: the standard error (SE) of the estimate given the drawn values.</p></li>
+<li><p><code>crit_alpha</code>: the significance criterion</p></li>
+<li><p><code>crit_value</code>: the drawn <code>crit_value</code>, i.e., relevance criterion.</p></li>
+<li><p><code>threshold</code>: the success threshold, i.e., the strictest of <code>crit_alpha</code> and <code>crit_value</code>.</p></li>
+<li><p><code>power</code>: power given the drawn values. Its mean is the PoS.</p></li>
 <li><p><code>estimate</code>: one simulated observed effect estimate, <code>effect + se * rnorm(1)</code>.</p></li>
 <li><p><code>success</code>: whether <code>estimate</code> is on the success side of <code>threshold</code>. Its mean
 is also the PoS, but with more Monte Carlo error than the mean of <code>power</code>.</p></li>
@@ -282,7 +283,9 @@ $$
       &amp; \quad \text{Wald SE, } \mu_1 = \mu_2 + \delta \\[8pt]
     \sigma_{\mathrm{pred}} &amp;=&amp; \sqrt{\sigma_{\mathrm{eff}}^2 + \mathrm{SE}^2}
       &amp; \quad \text{predictive SD} \; (\sigma_{\mathrm{eff}} = \text{effect\_sd}) \\[4pt]
-    c &amp;=&amp; \min\!\bigl(\delta_0 - z_{1-\alpha}\,\mathrm{SE},\;\delta_{\mathrm{rel}}\bigr)
+    c_\alpha &amp;=&amp; \delta_0 - z_{1-\alpha}\,\mathrm{SE}
+      &amp; \quad \text{significance criterion} \\[4pt]
+    c &amp;=&amp; \min\!\bigl(c_\alpha,\;c_{\mathrm{value}}\bigr)
       &amp; \quad \text{success threshold} \\[4pt]
     \mathrm{PoS} &amp;=&amp; \Phi\!\left(\dfrac{c - \delta}{\sigma_{\mathrm{pred}}}\right)
       &amp; \quad \Phi = \text{standard normal CDF}
@@ -303,7 +306,8 @@ $$</p>
 <li><p>An <code>RBesT::mix*()</code> object, e.g. <code><a href="https://opensource.nibr.com/RBesT/reference/mixnorm.html" class="external-link">RBesT::mixnorm()</a></code>, <code><a href="https://opensource.nibr.com/RBesT/reference/mixbeta.html" class="external-link">RBesT::mixbeta()</a></code>, or a
 meta-analytic-predictive (MAP) prior from <code><a href="https://opensource.nibr.com/RBesT/reference/gMAP.html" class="external-link">RBesT::gMAP()</a></code>.</p></li>
 <li><p>A <span class="pkg">bayesmeta</span> fit as <code>effect</code>. The true effect is then sampled from the
-posterior predictive distribution for a new study.</p></li>
+posterior predictive distribution for a new study. The fit must be on the
+scale of <code>effect</code> (e.g. log rate ratio for <code><a href="negbin_rr.html">negbin_rr_sim()</a></code>).</p></li>
 </ul><p>There is no <code>effect_sd</code>: encode uncertainty in the distribution instead. See the
 <a href="https://novonordisk-opensource.github.io/pos/articles/simulation.html">simulation article</a>.</p>
     </div>
@@ -344,16 +348,17 @@ time-to-event outcomes."
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># PoS for a two-arm trial: 100 participants/arm, expected rate difference -0.5 (group 2 rate 1.2)</span></span></span>
-<span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7715412</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Dual criterion: must also observe a rate difference below -0.3</span></span></span>
 <span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">100</span>,</span></span>
+<span class="r-in"><span>  direction <span class="op">=</span> <span class="st">"less"</span>,</span></span>
 <span class="r-in"><span>  crit_value <span class="op">=</span> <span class="op">-</span><span class="fl">0.3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7715412</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># One-sample test: set n2 = Inf</span></span></span>
-<span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">100</span>, n2 <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">100</span>, n2 <span class="op">=</span> <span class="cn">Inf</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.9583046</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># "Greater" direction (group 1 rate &gt; group 2 rate): positive effect with direction = "greater"</span></span></span>
@@ -363,29 +368,31 @@ time-to-event outcomes."
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Plot the predictive distribution with success/failure shading</span></span></span>
 <span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">100</span>,</span></span>
+<span class="r-in"><span>  direction <span class="op">=</span> <span class="st">"less"</span>,</span></span>
 <span class="r-in"><span>  plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="negbin_rd-1.png" alt="" width="700" height="433"></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7715412</span>
 <span class="r-in"><span><span class="co"># Minimum n1 to achieve 80% PoS. n_total = 2*n1 since n2=n1 by default.</span></span></span>
-<span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd_n</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, pos <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd_n</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, pos <span class="op">=</span> <span class="fl">0.8</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 110.9296</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># One-sample: set n2 = Inf</span></span></span>
 <span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd_n</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, pos <span class="op">=</span> <span class="fl">0.8</span>,</span></span>
-<span class="r-in"><span>  n2 <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  n2 <span class="op">=</span> <span class="cn">Inf</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 36.58935</span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://pkg.mitchelloharawild.com/distributional/" class="external-link">distributional</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Scalar inputs: equivalent to pos::negbin_rd(effect_sd = 0)</span></span></span>
-<span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd_sim</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd_sim</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.8398927</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># With distributional priors: should be close to the closed-form result</span></span></span>
 <span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd_sim</span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.15</span><span class="op">)</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">100</span>,</span></span>
+<span class="r-in"><span>  direction <span class="op">=</span> <span class="st">"less"</span>,</span></span>
 <span class="r-in"><span>  ndraws <span class="op">=</span> <span class="fl">1e5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7638543</span>
-<span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu">negbin_rd</span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7715412</span>
 </code></pre></div>
     </div>

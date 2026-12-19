@@ -55,6 +55,7 @@ pos::normal_diff(
   effect = 2, effect_sd = 1,  # Normal(2, 1) prior on true effect
   resid_sd = 3, # Residual SD
   n1 = 100,     # n1=n2=100. Set n2 for unequal sample size. Set n2=Inf for one-sample.
+  direction = "greater",  # Higher estimates are better
   plot = TRUE   # Show plot
 )
 #> [1] 0.8589587
@@ -77,7 +78,7 @@ Extending the example above:
 ``` r
 
 effect_sd = seq(0, 2, by = 0.1)
-result = pos::normal_diff(
+pos_by_sd = pos::normal_diff(
   # Prediction settings
   effect = 2, effect_sd = effect_sd, # Normal(2, effect_sd) prior on true effect
   resid_sd = 3,                      # Residual SD
@@ -91,7 +92,7 @@ result = pos::normal_diff(
 )
 
 # Plot
-plot(result ~ effect_sd, type = "l"); grid()
+plot(pos_by_sd ~ effect_sd, type = "l"); grid()
 abline(v = 1, lty = 2)  # From first example above
 ```
 
@@ -112,7 +113,7 @@ the design above:
 
 ``` r
 
-trial = list(fn = pos::normal_diff, effect = 2, effect_sd = 1, resid_sd = 3, n1 = 100)
+trial = list(fn = pos::normal_diff, effect = 2, effect_sd = 1, resid_sd = 3, n1 = 100, direction = "greater")
 trials = list(
   study_a = list(primary = trial), 
   study_b = list(primary = trial)
@@ -147,7 +148,8 @@ set.seed(42)
 pos::normal_diff_sim(
   effect = dist_normal(2, 1),  # As closed-form above
   resid_sd = 3,
-  n1 = 100
+  n1 = 100,
+  direction = "greater"
 )
 #> [1] 0.8571598
 
@@ -156,27 +158,28 @@ pos::normal_diff_sim(
   effect = dist_normal(2, 1),           # As closed-form above
   resid_sd = dist_lognormal(log(3), 0.2),  # Uncertain residual SD
   n1 = dist_uniform(80, 120),           # Uncertain recruitment
+  direction = "greater",
   plot = TRUE
 )
 #> [1] 0.8499501
 ```
 
-![](reference/figures/README-unnamed-chunk-3-1.png)
+![](reference/figures/README-unnamed-chunk-4-1.png)
 
 The plot reads like the closed-form one, with one difference: the
 uncertain residual SD and sample size make the significance criterion
 (`crit_alpha`) vary between draws, from roughly 0.5 to 1.3. In that
 band, success and failure overlap: an estimate of 1.0 is significant in
 some draws but not in others. The green area is still the PoS, and the
-dotted `crit_alpha` curve is the success boundary. See
+dashed `crit_alpha` curve is the success boundary. See
 [Plotting](https://novonordisk-opensource.github.io/pos/articles/plotting.html)
 for details.
 
 All `*_sim()` functions accept
-[`{distributional}`](https://pkg.mitchelloharawild.com/distributional/)
+[`distributional`](https://pkg.mitchelloharawild.com/distributional/)
 objects, [`RBesT`](https://opensource.nibr.com/RBesT/)`::mix*()`
 objects, and fitted
-[`{bayesmeta}`](https://cran.r-project.org/package=bayesmeta) models.
+[`bayesmeta`](https://cran.r-project.org/package=bayesmeta) models.
 Return the draws using `output = "draws"`. See [Simulation and
 priors](https://novonordisk-opensource.github.io/pos/articles/simulation.html).
 
@@ -280,9 +283,10 @@ phase II dual-criterion design with statistical significance and
 clinical relevance.” *Clinical Trials*, **15**(5), 452–461.
 [doi:10.1177/1740774518770661](https://doi.org/10.1177/1740774518770661)
 
-> Derives the dual-criterion success threshold \`c = \max(\delta_0 +
-> z\_{1-\alpha}\\\text{SE},\\ \delta\_{\text{rel}})\` that this package
-> implements via `crit_value`.
+> Derives the dual-criterion success threshold \`c = \max(c\_\alpha,\\
+> c\_{\text{value}})\`, the stricter of the significance criterion
+> \`c\_\alpha = \delta_0 + z\_{1-\alpha}\\\text{SE}\` and the relevance
+> criterion \`c\_{\text{value}}\` (`crit_value`).
 
 Ren S, Oakley JE (2014). “Assurance calculations for planning clinical
 trials with time-to-event outcomes.” *Statistics in Medicine*,

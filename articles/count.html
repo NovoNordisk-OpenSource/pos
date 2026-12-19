@@ -134,7 +134,7 @@ e.g. exacerbations, falls, hospital admissions, or defects per unit.
 </tr>
 </tbody>
 </table>
-<p>They default to <code>direction = "less"</code>, since fewer events
+<p>The examples use <code>direction = "less"</code>, since fewer events
 is typically better in clinical trials. So a beneficial
 <code>effect</code> is negative.</p>
 <div class="section level2">
@@ -152,6 +152,7 @@ parameter <span class="math inline">\phi</span> in <span class="math inline">\ma
 <span>  mean2 <span class="op">=</span> <span class="fl">1.6</span> <span class="op">*</span> <span class="fl">1</span>,   <span class="co"># Group 2 rate x follow-up time</span></span>
 <span>  dispersion <span class="op">=</span> <span class="fl">0.8</span>,  <span class="co"># Overdispersion phi = 1/theta</span></span>
 <span>  n1 <span class="op">=</span> <span class="fl">150</span>,</span>
+<span>  direction <span class="op">=</span> <span class="st">"less"</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.6391435</span></span></code></pre></div>
@@ -176,7 +177,7 @@ information per participant. But with overdispersion, the returns
 diminish quickly:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">years</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span></span>
-<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span> <span class="op">*</span> <span class="va">years</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, n1 <span class="op">=</span> <span class="fl">150</span><span class="op">)</span></span>
+<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span> <span class="op">*</span> <span class="va">years</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, n1 <span class="op">=</span> <span class="fl">150</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.5209102 0.6391435 0.7146955 0.7424759 0.7568253</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -186,9 +187,9 @@ diminish quickly:</p>
 <code>dispersion = 0</code>. Using it when the data are overdispersed
 overestimates PoS:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/poisson_rr.html">poisson_rr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, n1 <span class="op">=</span> <span class="fl">150</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/poisson_rr.html">poisson_rr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, n1 <span class="op">=</span> <span class="fl">150</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8114402</span></span>
-<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, n1 <span class="op">=</span> <span class="fl">150</span><span class="op">)</span></span>
+<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, n1 <span class="op">=</span> <span class="fl">150</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.6391435</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -197,7 +198,7 @@ overestimates PoS:</p>
 <p>Use <code>crit_value</code> to also require that the observed rate
 reduction exceeds, say, 30%:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, n1 <span class="op">=</span> <span class="fl">150</span>, crit_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, n1 <span class="op">=</span> <span class="fl">150</span>, direction <span class="op">=</span> <span class="st">"less"</span>, crit_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.5</span></span></code></pre></div>
 <p>A less strict <code>crit_value</code> may not change anything,
 because significance already requires a large observed effect in this
@@ -218,7 +219,8 @@ prior on any parameter:</p>
 <span>  effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, <span class="fl">0.15</span><span class="op">)</span>,</span>
 <span>  mean2 <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_lognormal.html" class="external-link">dist_lognormal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.6</span><span class="op">)</span>, <span class="fl">0.2</span><span class="op">)</span>,       <span class="co"># Group 2 rate centered on 1.6</span></span>
 <span>  dispersion <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_lognormal.html" class="external-link">dist_lognormal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.8</span><span class="op">)</span>, <span class="fl">0.4</span><span class="op">)</span>,  <span class="co"># Overdispersion centered on 0.8</span></span>
-<span>  n1 <span class="op">=</span> <span class="fl">150</span></span>
+<span>  n1 <span class="op">=</span> <span class="fl">150</span>,</span>
+<span>  direction <span class="op">=</span> <span class="st">"less"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.6308077</span></span></code></pre></div>
 <p><a href="https://opensource.nibr.com/RBesT/" class="external-link"><code>RBesT</code></a>
@@ -231,7 +233,8 @@ the group 2 rate:</p>
 <span>  effect <span class="op">=</span> <span class="fu">RBesT</span><span class="fu">::</span><span class="fu"><a href="https://opensource.nibr.com/RBesT/reference/mixnorm.html" class="external-link">mixnorm</a></span><span class="op">(</span>inf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, <span class="fl">0.15</span><span class="op">)</span>, rob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span>, sigma <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  mean2 <span class="op">=</span> <span class="fu">RBesT</span><span class="fu">::</span><span class="fu"><a href="https://opensource.nibr.com/RBesT/reference/mixgamma.html" class="external-link">mixgamma</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">32</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span>,  <span class="co"># shape 32, rate 20, i.e., mean 1.6</span></span>
 <span>  dispersion <span class="op">=</span> <span class="fl">0.8</span>,</span>
-<span>  n1 <span class="op">=</span> <span class="fl">150</span></span>
+<span>  n1 <span class="op">=</span> <span class="fl">150</span>,</span>
+<span>  direction <span class="op">=</span> <span class="st">"less"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.5647181</span></span></code></pre></div>
 <p>The vague component pulls PoS down. See <a href="simulation.html">Simulation and priors</a> for more.</p>
@@ -242,7 +245,7 @@ the group 2 rate:</p>
 <p><code><a href="../reference/negbin_rd.html">pos::negbin_rd()</a></code> tests the absolute difference in rates.
 Here, the expected reduction from 1.6 to 1.1 events:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rd.html">negbin_rd</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.2</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, n1 <span class="op">=</span> <span class="fl">150</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rd.html">negbin_rd</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span>, effect_sd <span class="op">=</span> <span class="fl">0.2</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, n1 <span class="op">=</span> <span class="fl">150</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.6627795</span></span></code></pre></div>
 <p>It requires <code>mean1 = mean2 + effect &gt; 0</code>.</p>
 </div>
@@ -254,14 +257,14 @@ historical event rate. An infinite group 2 has no sampling error, so
 <code>mean2</code> acts as a known point value and <code>effect</code>
 is group 1’s log rate ratio relative to it:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, n1 <span class="op">=</span> <span class="fl">100</span>, n2 <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, n1 <span class="op">=</span> <span class="fl">100</span>, n2 <span class="op">=</span> <span class="cn">Inf</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.6956717</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="sample-size">Sample size<a class="anchor" aria-label="anchor" href="#sample-size"></a>
 </h2>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr_n</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, pos <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr_n</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, pos <span class="op">=</span> <span class="fl">0.8</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 290.0437</span></span></code></pre></div>
 <p>See <a href="sample-size.html">Sample size</a>. Derivations of the
 standard errors are in <a href="mathematics.html#negative_binomial_rate_ratio">Mathematics</a>.</p>

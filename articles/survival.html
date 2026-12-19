@@ -100,7 +100,7 @@ Cox proportional hazards score and Wald tests, and the exponential
 likelihood ratio test, which are asymptotically equivalent under
 proportional hazards. The log-rank test applies only to superiority
 (<code>null_value = 0</code>); for non-inferiority, use the Wald test
-(see <a href="#non-inferiority">Non-inferiority</a>). It defaults to
+(see <a href="#non-inferiority">Non-inferiority</a>). The examples use
 <code>direction = "less"</code>, i.e., <code>HR &lt; 1</code> is a
 benefit.</p>
 <div class="warning">
@@ -122,7 +122,7 @@ Cox model. What is the PoS if the trial runs until 300 events in total?
 With 1:1 randomization, split them evenly, so <code>events1 = 150</code>
 (this reproduces the Schoenfeld formula):</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.12</span>, events1 <span class="op">=</span> <span class="fl">150</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.12</span>, events1 <span class="op">=</span> <span class="fl">150</span>, direction <span class="op">=</span> <span class="st">"less"</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.7831199</span></span></code></pre></div>
 <p><img src="survival_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="" width="840"></p>
 </div>
@@ -134,7 +134,7 @@ randomization and 300 events in total, that is 200 vs. 100. This
 reproduces the Schoenfeld formula used by e.g. <code>rpact</code> (see
 <a href="validation.html">Validation against other packages</a>):</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.12</span>, events1 <span class="op">=</span> <span class="fl">200</span>, events2 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.12</span>, events1 <span class="op">=</span> <span class="fl">200</span>, events2 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.7518099</span></span></code></pre></div>
 <p>This assumes that events fall in the arms in proportion to the
 randomization ratio. That is exactly true when HR = 1, but when the
@@ -145,7 +145,7 @@ of events is about <span class="math inline">2 \cdot 0.7 / (2 \cdot 0.7
 Splitting by these expected events is an alternative:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q</span> <span class="op">=</span> <span class="fl">2</span> <span class="op">*</span> <span class="fl">0.7</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="fl">0.7</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.12</span>, events1 <span class="op">=</span> <span class="va">q</span> <span class="op">*</span> <span class="fl">300</span>, events2 <span class="op">=</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">q</span><span class="op">)</span> <span class="op">*</span> <span class="fl">300</span><span class="op">)</span></span>
+<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.12</span>, events1 <span class="op">=</span> <span class="va">q</span> <span class="op">*</span> <span class="fl">300</span>, events2 <span class="op">=</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">q</span><span class="op">)</span> <span class="op">*</span> <span class="fl">300</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.7758659</span></span></code></pre></div>
 <p>Neither split is consistently more accurate. In simulations of a
 blinded log-rank test stopping at a fixed total number of events, the
@@ -160,7 +160,7 @@ unequal randomization and a large effect, simulate the trial, e.g. with
 <p><code><a href="../reference/surv_hr.html">pos::surv_hr_n()</a></code> returns the number of events in group 1
 needed for a target PoS:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">events1</span> <span class="op">=</span> <span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr_n</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.12</span>, pos <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">events1</span> <span class="op">=</span> <span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr_n</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.12</span>, pos <span class="op">=</span> <span class="fl">0.8</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span>
 <span><span class="va">events1</span></span>
 <span><span class="co">#&gt; [1] 160.5571</span></span></code></pre></div>
 <p>To get the number of participants, divide the total events by the
@@ -185,7 +185,8 @@ default):</p>
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://pkg.mitchelloharawild.com/distributional/" class="external-link">distributional</a></span><span class="op">)</span></span>
 <span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr_sim</a></span><span class="op">(</span></span>
 <span>  effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, <span class="fl">0.12</span><span class="op">)</span>,</span>
-<span>  events1 <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_uniform.html" class="external-link">dist_uniform</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span><span class="op">)</span></span>
+<span>  events1 <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_uniform.html" class="external-link">dist_uniform</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span><span class="op">)</span>,</span>
+<span>  direction <span class="op">=</span> <span class="st">"less"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.7749097</span></span></code></pre></div>
 <p>See <a href="simulation.html">Simulation and priors</a> for more on
@@ -199,7 +200,7 @@ set <code>null_value = log(1.3)</code>. This corresponds to a Wald test
 on the Cox (or exponential) log-HR estimate. The log-rank test only
 tests <code>HR = 1</code>, so it does not apply here.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.05</span>, events1 <span class="op">=</span> <span class="fl">300</span>, null_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.3</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.05</span>, events1 <span class="op">=</span> <span class="fl">300</span>, direction <span class="op">=</span> <span class="st">"less"</span>, null_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8574297</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -211,7 +212,7 @@ infinite group 2 has no sampling error, so it acts as a known point
 value and <code>effect</code> is group 1’s log hazard ratio relative to
 it:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.12</span>, events1 <span class="op">=</span> <span class="fl">80</span>, events2 <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/surv_hr.html">surv_hr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.12</span>, events1 <span class="op">=</span> <span class="fl">80</span>, events2 <span class="op">=</span> <span class="cn">Inf</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.7991594</span></span></code></pre></div>
 <p>The derivation of the standard error is in <a href="mathematics.html#survival_hazard_ratio">Mathematics</a>.</p>
 </div>

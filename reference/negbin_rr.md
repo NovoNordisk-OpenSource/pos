@@ -2,8 +2,7 @@
 
 - `negbin_rr()` computes the Probability of Success (PoS) for negative
   binomial count outcomes, using a one-sided Wald z-test on the log-rate
-  ratio, defaulting to `direction = "less"` (group 1 rate \< group 2
-  rate).
+  ratio.
 
 - `negbin_rr_n()` finds the sample size in group 1 (`n1`) for a target
   PoS.
@@ -24,8 +23,8 @@ negbin_rr(
   dispersion,
   n1,
   n2 = n1,
+  direction,
   alpha = 0.025,
-  direction = "less",
   null_value = 0,
   crit_value = null_value,
   plot = FALSE,
@@ -39,8 +38,8 @@ negbin_rr_n(
   dispersion,
   pos,
   n2 = NULL,
+  direction,
   alpha = 0.025,
-  direction = "less",
   null_value = 0,
   crit_value = null_value,
   interval = c(1, 10^6)
@@ -52,8 +51,8 @@ negbin_rr_sim(
   dispersion,
   n1,
   n2 = n1,
+  direction,
   alpha = 0.025,
-  direction = "less",
   null_value = 0,
   crit_value = null_value,
   ndraws = 1e+05,
@@ -67,8 +66,7 @@ negbin_rr_sim(
 
 - effect:
 
-  Log-rate ratio, `log(mean1/mean2)`. Negative for `direction = "less"`,
-  positive for `direction = "greater"`.
+  Prior mean of the true log-rate ratio, `log(mean1/mean2)`.
 
 - effect_sd:
 
@@ -111,20 +109,21 @@ negbin_rr_sim(
     to fix group 2 (e.g. `Inf` for one-sample), or a function of `n1` to
     hold a ratio (e.g. `n2 = \(n1) n1/2` for 2:1).
 
+- direction:
+
+  Direction of success, i.e., which side of the success threshold counts
+  as success: `"greater"` if higher estimates are better, `"less"` if
+  lower estimates are better. There is no default, since this depends on
+  the endpoint. `effect`, `null_value`, `crit_value`, and the
+  correlations in
+  [`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
+  keep their sign regardless of `direction`.
+
 - alpha:
 
   One-sided significance level. Defaults to `0.025` (one side of a
   two-sided 5% test, per ICH E9). Set `alpha = 1` to use `crit_value` as
   the only success criterion (no significance requirement).
-
-- direction:
-
-  Direction of success: `"greater"` (estimate above the success
-  threshold) or `"less"` (below). Defaults to the family's conventional
-  direction. It only sets which side of the success threshold counts as
-  success: `effect`, `null_value`, `crit_value`, and the correlations in
-  [`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
-  keep their sign regardless of `direction`.
 
 - null_value:
 
@@ -182,7 +181,7 @@ negbin_rr_sim(
 
   PoS to achieve, in (0, 1). With `effect_sd > 0`, PoS is capped as n
   grows (SE -\> 0), e.g. at \\\Phi((\delta - \max(\delta_0,
-  \delta\_{\mathrm{rel}}))/\sigma\_{\mathrm{eff}})\\ for
+  c\_{\mathrm{value}}))/\sigma\_{\mathrm{eff}})\\ for
   `direction = "greater"`, where \\\delta_0\\ is `null_value`. PoS may
   also peak at a finite n and then fall towards the upper bound of
   `interval` (e.g. when `effect` is weaker than `crit_value`). The
@@ -213,14 +212,19 @@ negbin_rr_sim(
 
 - `negbin_rr_sim()` returns a scalar PoS (`output = "pos"`), or
   (`output = "draws"`) a data frame with `ndraws` rows: the drawn
-  parameters plus
-
-  - `power`: power given the drawn values. Its mean is the PoS.
+  parameters (in argument order) plus
 
   - `se`: the standard error (SE) of the estimate given the drawn
     values.
 
-  - `threshold`: the success threshold.
+  - `crit_alpha`: the significance criterion
+
+  - `crit_value`: the drawn `crit_value`, i.e., relevance criterion.
+
+  - `threshold`: the success threshold, i.e., the strictest of
+    `crit_alpha` and `crit_value`.
+
+  - `power`: power given the drawn values. Its mean is the PoS.
 
   - `estimate`: one simulated observed effect estimate,
     `effect + se * rnorm(1)`.
@@ -244,9 +248,10 @@ notation for `direction == "less"`: \$\$ \begin{array}{rcll} \mathrm{SE}
 \quad \text{Wald SE, } \mu_1 = \mu_2 e^{\delta} \\\[8pt\]
 \sigma\_{\mathrm{pred}} &=& \sqrt{\sigma\_{\mathrm{eff}}^2 +
 \mathrm{SE}^2} & \quad \text{predictive SD} \\ (\sigma\_{\mathrm{eff}} =
-\text{effect\\sd}) \\\[4pt\] c &=& \min\\\bigl(\delta_0 -
-z\_{1-\alpha}\\\mathrm{SE},\\\delta\_{\mathrm{rel}}\bigr) & \quad
-\text{success threshold} \\\[4pt\] \mathrm{PoS} &=&
+\text{effect\\sd}) \\\[4pt\] c\_\alpha &=& \delta_0 -
+z\_{1-\alpha}\\\mathrm{SE} & \quad \text{significance criterion}
+\\\[4pt\] c &=& \min\\\bigl(c\_\alpha,\\c\_{\mathrm{value}}\bigr) &
+\quad \text{success threshold} \\\[4pt\] \mathrm{PoS} &=&
 \Phi\\\left(\dfrac{c - \delta}{\sigma\_{\mathrm{pred}}}\right) & \quad
 \Phi = \text{standard normal CDF} \end{array} \$\$
 
@@ -272,7 +277,8 @@ Any `negbin_rr_sim()` parameter may be a scalar or a distribution:
   [`RBesT::gMAP()`](https://opensource.nibr.com/RBesT/reference/gMAP.html).
 
 - A bayesmeta fit as `effect`. The true effect is then sampled from the
-  posterior predictive distribution for a new study.
+  posterior predictive distribution for a new study. The fit must be on
+  the scale of `effect` (e.g. log rate ratio for `negbin_rr_sim()`).
 
 There is no `effect_sd`: encode uncertainty in the distribution instead.
 See the [simulation
@@ -313,20 +319,22 @@ trials with time-to-event outcomes." *Statistics in Medicine*,
 
 ``` r
 # PoS for a two-arm trial: 100 participants/arm, expected 1-0.7/1.2 = 42% rate reduction
-pos::negbin_rr(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, n1 = 100)
+pos::negbin_rr(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, n1 = 100, direction = "less")
 #> [1] 0.7013719
 
 # With dual criterion: must also observe log-RR < log(0.9)
 pos::negbin_rr(effect = log(0.7), effect_sd = 0.2, mean2 = 1.2, dispersion = 0.5, n1 = 100,
+  direction = "less",
   crit_value = log(0.9))
 #> [1] 0.523852
 
 # If a previous study had RR = 0.7, group 2 rate = 4 events/year, and trial duration = 0.5 years:
-pos::negbin_rr(effect = log(0.7), effect_sd = 0.2, mean2 = 4 * 0.5, dispersion = 0.5, n1 = 100)
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.2, mean2 = 4 * 0.5, dispersion = 0.5, n1 = 100, direction = "less")
 #> [1] 0.6028914
 
 # Exactly matches PASSED (approach = 2) when effect_sd = 0
 pos::negbin_rr(effect = log(1.9/2.5), effect_sd = 0, mean2 = 2.5, dispersion = 1/3, n1 = 100,
+  direction = "less",
   alpha = 0.05)
 #> [1] 0.7017824
 if (requireNamespace("PASSED", quietly = TRUE)) {
@@ -337,7 +345,7 @@ if (requireNamespace("PASSED", quietly = TRUE)) {
 
 # One-sample test: set n2 = Inf
 pos::negbin_rr(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, n1 = 100,
-  n2 = Inf)
+  n2 = Inf, direction = "less")
 #> [1] 0.7901922
 
 # "Greater" direction (test for an increased rate): positive effect with direction = "greater"
@@ -347,15 +355,17 @@ pos::negbin_rr(effect = log(1.3), effect_sd = 0.2, mean2 = 1.2, dispersion = 0.5
 
 # Plot the predictive distribution with success/failure shading
 pos::negbin_rr(effect = log(0.7), effect_sd = 0.2, mean2 = 1.2, dispersion = 0.5, n1 = 100,
+  direction = "less",
   plot = TRUE)
 
 #> [1] 0.523852
 # Minimum n1 to achieve 80% PoS. n_total = 2*n1 since n2=n1 by default.
-pos::negbin_rr_n(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, pos = 0.8)
+pos::negbin_rr_n(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, pos = 0.8, direction = "less")
 #> [1] 181.8581
 
 # Exactly matches PASSED (approach = 2) when effect_sd = 0
 pos::negbin_rr_n(effect = log(1.9/2.5), effect_sd = 0, mean2 = 2.5, dispersion = 1/3, pos = 0.8,
+  direction = "less",
   alpha = 0.05)
 #> [1] 130.7658
 if (requireNamespace("PASSED", quietly = TRUE)) {
@@ -366,19 +376,20 @@ if (requireNamespace("PASSED", quietly = TRUE)) {
 
 # One-sample: set n2 = Inf
 pos::negbin_rr_n(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, pos = 0.8,
-  n2 = Inf)
+  n2 = Inf, direction = "less")
 #> [1] 107.5219
 library(distributional)
 set.seed(42)
 
 # Scalar inputs: equivalent to pos::negbin_rr(effect_sd = 0)
-pos::negbin_rr_sim(effect = log(0.7), mean2 = 1.2, dispersion = 0.5, n1 = 100)
+pos::negbin_rr_sim(effect = log(0.7), mean2 = 1.2, dispersion = 0.5, n1 = 100, direction = "less")
 #> [1] 0.5363238
 
 # With distributional priors: should be close to the closed-form result
 pos::negbin_rr_sim(effect = dist_normal(log(0.7), 0.3), mean2 = 1.2, dispersion = 0.5, n1 = 100,
+  direction = "less",
   ndraws = 1e5)
 #> [1] 0.5125791
-pos::negbin_rr(effect = log(0.7), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, n1 = 100)
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, n1 = 100, direction = "less")
 #> [1] 0.5182346
 ```

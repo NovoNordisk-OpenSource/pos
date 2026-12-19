@@ -13,8 +13,8 @@ surv_hr(
   effect_sd,
   events1,
   events2 = events1,
+  direction,
   alpha = 0.025,
-  direction = "less",
   null_value = 0,
   crit_value = null_value,
   plot = FALSE,
@@ -26,8 +26,8 @@ surv_hr_n(
   effect_sd,
   pos,
   events2 = NULL,
+  direction,
   alpha = 0.025,
-  direction = "less",
   null_value = 0,
   crit_value = null_value,
   interval = c(1, 10^6)
@@ -37,8 +37,8 @@ surv_hr_sim(
   effect,
   events1,
   events2 = events1,
+  direction,
   alpha = 0.025,
-  direction = "less",
   null_value = 0,
   crit_value = null_value,
   ndraws = 1e+05,
@@ -52,8 +52,7 @@ surv_hr_sim(
 
 - effect:
 
-  Log-hazard ratio, `log(HR)`. Negative for `direction = "less"`,
-  positive for `direction = "greater"`.
+  Prior mean of the true log-hazard ratio, `log(HR)`.
 
 - effect_sd:
 
@@ -78,20 +77,21 @@ surv_hr_sim(
     constant to fix group 2, or a function of `events1` to hold a split
     (e.g. `events2 = \(e1) e1/2`).
 
+- direction:
+
+  Direction of success, i.e., which side of the success threshold counts
+  as success: `"greater"` if higher estimates are better, `"less"` if
+  lower estimates are better. There is no default, since this depends on
+  the endpoint. `effect`, `null_value`, `crit_value`, and the
+  correlations in
+  [`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
+  keep their sign regardless of `direction`.
+
 - alpha:
 
   One-sided significance level. Defaults to `0.025` (one side of a
   two-sided 5% test, per ICH E9). Set `alpha = 1` to use `crit_value` as
   the only success criterion (no significance requirement).
-
-- direction:
-
-  Direction of success: `"greater"` (estimate above the success
-  threshold) or `"less"` (below). Defaults to the family's conventional
-  direction. It only sets which side of the success threshold counts as
-  success: `effect`, `null_value`, `crit_value`, and the correlations in
-  [`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
-  keep their sign regardless of `direction`.
 
 - null_value:
 
@@ -149,7 +149,7 @@ surv_hr_sim(
 
   PoS to achieve, in (0, 1). With `effect_sd > 0`, PoS is capped as n
   grows (SE -\> 0), e.g. at \\\Phi((\delta - \max(\delta_0,
-  \delta\_{\mathrm{rel}}))/\sigma\_{\mathrm{eff}})\\ for
+  c\_{\mathrm{value}}))/\sigma\_{\mathrm{eff}})\\ for
   `direction = "greater"`, where \\\delta_0\\ is `null_value`. PoS may
   also peak at a finite n and then fall towards the upper bound of
   `interval` (e.g. when `effect` is weaker than `crit_value`). The
@@ -180,14 +180,19 @@ surv_hr_sim(
 
 - `surv_hr_sim()` returns a scalar PoS (`output = "pos"`), or
   (`output = "draws"`) a data frame with `ndraws` rows: the drawn
-  parameters plus
-
-  - `power`: power given the drawn values. Its mean is the PoS.
+  parameters (in argument order) plus
 
   - `se`: the standard error (SE) of the estimate given the drawn
     values.
 
-  - `threshold`: the success threshold.
+  - `crit_alpha`: the significance criterion
+
+  - `crit_value`: the drawn `crit_value`, i.e., relevance criterion.
+
+  - `threshold`: the success threshold, i.e., the strictest of
+    `crit_alpha` and `crit_value`.
+
+  - `power`: power given the drawn values. Its mean is the PoS.
 
   - `estimate`: one simulated observed effect estimate,
     `effect + se * rnorm(1)`.
@@ -200,7 +205,7 @@ surv_hr_sim(
 
 - `surv_hr()` computes the Probability of Success (PoS) for
   time-to-event outcomes, using a one-sided Wald z-test on the
-  log-hazard ratio, defaulting to `direction = "less"` (HR \< 1).
+  log-hazard ratio.
 
 - `surv_hr_n()` finds the number of events in group 1 for a target PoS.
 
@@ -225,21 +230,21 @@ notation for `direction == "less"`: \$\$ \begin{array}{rcll} \mathrm{SE}
 \text{expected events in group 1, 2} \\\[6pt\] \sigma\_{\mathrm{pred}}
 &=& \sqrt{\sigma\_{\mathrm{eff}}^2 + \mathrm{SE}^2} & \quad
 \text{predictive SD} \\ (\sigma\_{\mathrm{eff}} = \text{effect\\sd})
-\\\[4pt\] c &=& \min\\\bigl(\delta_0 -
-z\_{1-\alpha}\\\mathrm{SE},\\\delta\_{\mathrm{rel}}\bigr) & \quad
-\text{success threshold} \\\[4pt\] \mathrm{PoS} &=&
-\Phi\\\left(\dfrac{c - \delta}{\sigma\_{\mathrm{pred}}}\right) & \quad
-\Phi = \text{standard normal CDF} \end{array} \$\$ Splitting the total
-events \\D = d_1 + d_2\\ by the allocation ratio \\r\\ (group 1:group
-2), i.e., \\d_1 = D\pi\\ and \\d_2 = D(1-\pi)\\ with \\\pi = r/(1+r)\\,
-gives the Schoenfeld (1983) SE \\1/\sqrt{D\pi(1-\pi)}\\, which is
-commonly used, e.g. by rpact. It assumes that events follow the
-allocation ratio, which holds exactly only when HR = 1. Alternatively,
-split by the expected events under the assumed `effect` (roughly
-`events1 = D*r*HR/(r*HR + 1)` when events are rare). Neither is
-uniformly more accurate: Schoenfeld is close at 1:1 allocation, and with
-unequal allocation the two tend to bracket the simulated classical power
-(see the [time-to-event
+\\\[4pt\] c\_\alpha &=& \delta_0 - z\_{1-\alpha}\\\mathrm{SE} & \quad
+\text{significance criterion} \\\[4pt\] c &=&
+\min\\\bigl(c\_\alpha,\\c\_{\mathrm{value}}\bigr) & \quad \text{success
+threshold} \\\[4pt\] \mathrm{PoS} &=& \Phi\\\left(\dfrac{c -
+\delta}{\sigma\_{\mathrm{pred}}}\right) & \quad \Phi = \text{standard
+normal CDF} \end{array} \$\$ Splitting the total events \\D = d_1 +
+d_2\\ by the allocation ratio \\r\\ (group 1:group 2), i.e., \\d_1 =
+D\pi\\ and \\d_2 = D(1-\pi)\\ with \\\pi = r/(1+r)\\, gives the
+Schoenfeld (1983) SE \\1/\sqrt{D\pi(1-\pi)}\\, which is commonly used,
+e.g. by rpact. It assumes that events follow the allocation ratio, which
+holds exactly only when HR = 1. Alternatively, split by the expected
+events under the assumed `effect` (roughly `events1 = D*r*HR/(r*HR + 1)`
+when events are rare). Neither is uniformly more accurate: Schoenfeld is
+close at 1:1 allocation, and with unequal allocation the two tend to
+bracket the simulated classical power (see the [time-to-event
 article](https://novonordisk-opensource.github.io/pos/articles/survival.html)).
 
 ## Functions
@@ -264,7 +269,9 @@ Any `surv_hr_sim()` parameter may be a scalar or a distribution:
   [`RBesT::gMAP()`](https://opensource.nibr.com/RBesT/reference/gMAP.html).
 
 - A bayesmeta fit as `effect`. The true effect is then sampled from the
-  posterior predictive distribution for a new study.
+  posterior predictive distribution for a new study. The fit must be on
+  the scale of `effect` (e.g. log rate ratio for
+  [`negbin_rr_sim()`](https://novonordisk-opensource.github.io/pos/reference/negbin_rr.md)).
 
 There is no `effect_sd`: encode uncertainty in the distribution instead.
 See the [simulation
@@ -308,11 +315,11 @@ regression model." *Biometrics*, **39**(2), 499–503.
 
 ``` r
 # PoS for a two-arm trial: 150 events/arm, HR = 0.6
-pos::surv_hr(effect = log(0.6), effect_sd = 0.2, events1 = 150)
+pos::surv_hr(effect = log(0.6), effect_sd = 0.2, events1 = 150, direction = "less")
 #> [1] 0.8910176
 
 # With dual criterion: must also observe log-HR < log(0.7)
-pos::surv_hr(effect = log(0.6), effect_sd = 0.2, events1 = 150, crit_value = log(0.7))
+pos::surv_hr(effect = log(0.6), effect_sd = 0.2, events1 = 150, direction = "less", crit_value = log(0.7))
 #> [1] 0.747771
 
 # "Greater" direction (test for an increased hazard / harm):
@@ -321,7 +328,7 @@ pos::surv_hr(effect = log(1.3), effect_sd = 0.2, events1 = 150, direction = "gre
 #> [1] 0.5620184
 
 # Schoenfeld (as in rpact): 300 events, 2:1 randomization -> split events 200/100
-pos::surv_hr(effect = log(0.7), effect_sd = 0, events1 = 200, events2 = 100)
+pos::surv_hr(effect = log(0.7), effect_sd = 0, events1 = 200, events2 = 100, direction = "less")
 #> [1] 0.8295212
 if (requireNamespace("rpact", quietly = TRUE)) {
   rpact::getPowerSurvival(
@@ -333,34 +340,34 @@ if (requireNamespace("rpact", quietly = TRUE)) {
 #> [1] 0.8295212
 
 # Expected event split under HR = 0.7: q = 2*0.7 / (2*0.7 + 1) = 0.58
-pos::surv_hr(effect = log(0.7), effect_sd = 0, events1 = 0.58 * 300, events2 = 0.42 * 300)
+pos::surv_hr(effect = log(0.7), effect_sd = 0, events1 = 0.58 * 300, events2 = 0.42 * 300, direction = "less")
 #> [1] 0.8619534
 
 # One-sample test (historical control): set events2 = Inf
-pos::surv_hr(effect = log(0.6), effect_sd = 0.2, events1 = 100, events2 = Inf)
+pos::surv_hr(effect = log(0.6), effect_sd = 0.2, events1 = 100, events2 = Inf, direction = "less")
 #> [1] 0.9204284
 
 # Plot the predictive distribution with success/failure shading
-pos::surv_hr(effect = log(0.6), effect_sd = 0.2, events1 = 150, plot = TRUE)
+pos::surv_hr(effect = log(0.6), effect_sd = 0.2, events1 = 150, direction = "less", plot = TRUE)
 
 #> [1] 0.8910176
 # Minimum events in group 1 to achieve 80% PoS (events2 = events1 by default)
-pos::surv_hr_n(effect = log(0.7), effect_sd = 0.3, pos = 0.8)
+pos::surv_hr_n(effect = log(0.7), effect_sd = 0.3, pos = 0.8, direction = "less")
 #> [1] 760.2846
 
 # Keep the Schoenfeld 2:1 split while searching (total events = 1.5 * events1)
-pos::surv_hr_n(effect = log(0.7), effect_sd = 0.2, pos = 0.8, events2 = \(e1) e1/2)
+pos::surv_hr_n(effect = log(0.7), effect_sd = 0.2, pos = 0.8, events2 = \(e1) e1/2, direction = "less")
 #> [1] 386.2485
 
 # One-sample: set events2 = Inf
-pos::surv_hr_n(effect = log(0.7), effect_sd = 0.3, pos = 0.8, events2 = Inf)
+pos::surv_hr_n(effect = log(0.7), effect_sd = 0.3, pos = 0.8, events2 = Inf, direction = "less")
 #> [1] 380.1423
 library(distributional)
 set.seed(42)
 
 # With distributional priors: matches the closed-form result within Monte Carlo error
-pos::surv_hr_sim(effect = dist_normal(log(0.6), 0.3), events1 = 150, crit_value = log(0.75))
+pos::surv_hr_sim(effect = dist_normal(log(0.6), 0.3), events1 = 150, direction = "less", crit_value = log(0.75))
 #> [1] 0.7566193
-pos::surv_hr(effect = log(0.6), effect_sd = 0.3, events1 = 150, crit_value = log(0.75))
+pos::surv_hr(effect = log(0.6), effect_sd = 0.3, events1 = 150, direction = "less", crit_value = log(0.75))
 #> [1] 0.7562113
 ```

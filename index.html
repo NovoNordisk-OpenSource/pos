@@ -108,6 +108,7 @@
 <span>  effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>,  <span class="co"># Normal(2, 1) prior on true effect</span></span>
 <span>  resid_sd <span class="op">=</span> <span class="fl">3</span>, <span class="co"># Residual SD</span></span>
 <span>  n1 <span class="op">=</span> <span class="fl">100</span>,     <span class="co"># n1=n2=100. Set n2 for unequal sample size. Set n2=Inf for one-sample.</span></span>
+<span>  direction <span class="op">=</span> <span class="st">"greater"</span>,  <span class="co"># Higher estimates are better</span></span>
 <span>  plot <span class="op">=</span> <span class="cn">TRUE</span>   <span class="co"># Show plot</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8589587</span></span></code></pre></div>
@@ -116,7 +117,7 @@
 <p>We can explicitly set the success criteria. And because the functions are vectorized, scanning scenarios is easy (<code>effect_sd</code> below). Extending the example above:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">effect_sd</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
-<span><span class="va">result</span> <span class="op">=</span> <span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="reference/normal_diff.html">normal_diff</a></span><span class="op">(</span></span>
+<span><span class="va">pos_by_sd</span> <span class="op">=</span> <span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="reference/normal_diff.html">normal_diff</a></span><span class="op">(</span></span>
 <span>  <span class="co"># Prediction settings</span></span>
 <span>  effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="va">effect_sd</span>, <span class="co"># Normal(2, effect_sd) prior on true effect</span></span>
 <span>  resid_sd <span class="op">=</span> <span class="fl">3</span>,                      <span class="co"># Residual SD</span></span>
@@ -130,7 +131,7 @@
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Plot</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">result</span> <span class="op">~</span> <span class="va">effect_sd</span>, type <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/graphics/grid.html" class="external-link">grid</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">pos_by_sd</span> <span class="op">~</span> <span class="va">effect_sd</span>, type <span class="op">=</span> <span class="st">"l"</span><span class="op">)</span>; <span class="fu"><a href="https://rdrr.io/r/graphics/grid.html" class="external-link">grid</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="fl">1</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>  <span class="co"># From first example above</span></span></code></pre></div>
 <p><img src="reference/figures/README-effect_sd_scan-1.png"><!-- --></p>
 <p>When <code>effect_sd = 0</code> (left side of plot) and <code>crit_value = 0</code>, PoS reduces to classical power. The plot shows how much classical power overstates the probability of success when the true effect is uncertain.</p>
@@ -140,7 +141,7 @@
 </h2>
 <p><a href="https://novonordisk-opensource.github.io/pos/reference/joint.html"><code>pos::joint()</code></a> and <a href="https://novonordisk-opensource.github.io/pos/reference/joint.html"><code>pos::joint_sim()</code></a> compute the probability that <em>all</em> success criteria are met, across correlated endpoints and studies. For example, two replicate trials of the design above:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">trial</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fn <span class="op">=</span> <span class="fu">pos</span><span class="fu">::</span><span class="va"><a href="reference/normal_diff.html">normal_diff</a></span>, effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, n1 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">trial</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fn <span class="op">=</span> <span class="fu">pos</span><span class="fu">::</span><span class="va"><a href="reference/normal_diff.html">normal_diff</a></span>, effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="va">trials</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  study_a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>primary <span class="op">=</span> <span class="va">trial</span><span class="op">)</span>, </span>
 <span>  study_b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>primary <span class="op">=</span> <span class="va">trial</span><span class="op">)</span></span>
@@ -162,7 +163,8 @@
 <span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="reference/normal_diff.html">normal_diff_sim</a></span><span class="op">(</span></span>
 <span>  effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>,  <span class="co"># As closed-form above</span></span>
 <span>  resid_sd <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>  n1 <span class="op">=</span> <span class="fl">100</span></span>
+<span>  n1 <span class="op">=</span> <span class="fl">100</span>,</span>
+<span>  direction <span class="op">=</span> <span class="st">"greater"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8571598</span></span>
 <span></span>
@@ -171,12 +173,13 @@
 <span>  effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>,           <span class="co"># As closed-form above</span></span>
 <span>  resid_sd <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_lognormal.html" class="external-link">dist_lognormal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span>, <span class="fl">0.2</span><span class="op">)</span>,  <span class="co"># Uncertain residual SD</span></span>
 <span>  n1 <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_uniform.html" class="external-link">dist_uniform</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">120</span><span class="op">)</span>,           <span class="co"># Uncertain recruitment</span></span>
+<span>  direction <span class="op">=</span> <span class="st">"greater"</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8499501</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-3-1.png"><!-- --></p>
-<p>The plot reads like the closed-form one, with one difference: the uncertain residual SD and sample size make the significance criterion (<code>crit_alpha</code>) vary between draws, from roughly 0.5 to 1.3. In that band, success and failure overlap: an estimate of 1.0 is significant in some draws but not in others. The green area is still the PoS, and the dotted <code>crit_alpha</code> curve is the success boundary. See <a href="https://novonordisk-opensource.github.io/pos/articles/plotting.html">Plotting</a> for details.</p>
-<p>All <code>*_sim()</code> functions accept <a href="https://pkg.mitchelloharawild.com/distributional/" class="external-link"><code>{distributional}</code></a> objects, <a href="https://opensource.nibr.com/RBesT/" class="external-link"><code>RBesT</code></a><code>::mix*()</code> objects, and fitted <a href="https://cran.r-project.org/package=bayesmeta" class="external-link"><code>{bayesmeta}</code></a> models. Return the draws using <code>output = "draws"</code>. See <a href="https://novonordisk-opensource.github.io/pos/articles/simulation.html">Simulation and priors</a>.</p>
+<p><img src="reference/figures/README-unnamed-chunk-4-1.png"><!-- --></p>
+<p>The plot reads like the closed-form one, with one difference: the uncertain residual SD and sample size make the significance criterion (<code>crit_alpha</code>) vary between draws, from roughly 0.5 to 1.3. In that band, success and failure overlap: an estimate of 1.0 is significant in some draws but not in others. The green area is still the PoS, and the dashed <code>crit_alpha</code> curve is the success boundary. See <a href="https://novonordisk-opensource.github.io/pos/articles/plotting.html">Plotting</a> for details.</p>
+<p>All <code>*_sim()</code> functions accept <a href="https://pkg.mitchelloharawild.com/distributional/" class="external-link"><code>distributional</code></a> objects, <a href="https://opensource.nibr.com/RBesT/" class="external-link"><code>RBesT</code></a><code>::mix*()</code> objects, and fitted <a href="https://cran.r-project.org/package=bayesmeta" class="external-link"><code>bayesmeta</code></a> models. Return the draws using <code>output = "draws"</code>. See <a href="https://novonordisk-opensource.github.io/pos/articles/simulation.html">Simulation and priors</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="supported-families-and-effect-measures">Supported families and effect measures<a class="anchor" aria-label="anchor" href="#supported-families-and-effect-measures"></a>
@@ -255,7 +258,7 @@
 </blockquote>
 <p>Roychoudhury S, Scheuer N, Neuenschwander B (2018). “Beyond p-values: a phase II dual-criterion design with statistical significance and clinical relevance.” <em>Clinical Trials</em>, <strong>15</strong>(5), 452–461. <a href="https://doi.org/10.1177/1740774518770661" class="external-link">doi:10.1177/1740774518770661</a></p>
 <blockquote>
-<p>Derives the dual-criterion success threshold <span class="math inline">`c = \max(\delta_0 + z_{1-\alpha}\,\text{SE},\, \delta_{\text{rel}})`</span> that this package implements via <code>crit_value</code>.</p>
+<p>Derives the dual-criterion success threshold <span class="math inline">`c = \max(c_\alpha,\, c_{\text{value}})`</span>, the stricter of the significance criterion <span class="math inline">`c_\alpha = \delta_0 + z_{1-\alpha}\,\text{SE}`</span> and the relevance criterion <span class="math inline">`c_{\text{value}}`</span> (<code>crit_value</code>).</p>
 </blockquote>
 <p>Ren S, Oakley JE (2014). “Assurance calculations for planning clinical trials with time-to-event outcomes.” <em>Statistics in Medicine</em>, <strong>33</strong>(1), 31–45. <a href="https://doi.org/10.1002/sim.5916" class="external-link">doi:10.1002/sim.5916</a></p>
 <blockquote>

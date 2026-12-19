@@ -1,9 +1,8 @@
 # Probability of Success for a binomial odds-ratio test (logistic)
 
 - `binom_or()` computes the Probability of Success (PoS) for binary
-  outcomes, using a one-sided Wald z-test on the log-odds ratio,
-  defaulting to `direction = "greater"` (group 1 odds \> group 2 odds).
-  This corresponds to logistic regression: `effect` is the coefficient
+  outcomes, using a one-sided Wald z-test on the log-odds ratio. This
+  corresponds to logistic regression: `effect` is the coefficient
   `beta_1` in `logit(p) = beta_0 + beta_1 * x`, where `x` indicates
   group 1, i.e. `log(OR)`.
 
@@ -25,8 +24,8 @@ binom_or(
   prob2,
   n1,
   n2 = n1,
+  direction,
   alpha = 0.025,
-  direction = "greater",
   null_value = 0,
   crit_value = null_value,
   plot = FALSE,
@@ -39,8 +38,8 @@ binom_or_n(
   prob2,
   pos,
   n2 = NULL,
+  direction,
   alpha = 0.025,
-  direction = "greater",
   null_value = 0,
   crit_value = null_value,
   interval = c(1, 10^6)
@@ -51,8 +50,8 @@ binom_or_sim(
   prob2,
   n1,
   n2 = n1,
+  direction,
   alpha = 0.025,
-  direction = "greater",
   null_value = 0,
   crit_value = null_value,
   ndraws = 1e+05,
@@ -66,8 +65,7 @@ binom_or_sim(
 
 - effect:
 
-  Log-odds ratio, `log(OR)`. Positive for `direction = "greater"`,
-  negative for `direction = "less"`.
+  Prior mean of the true log-odds ratio, `log(OR)`.
 
 - effect_sd:
 
@@ -97,20 +95,21 @@ binom_or_sim(
     to fix group 2 (e.g. `Inf` for one-sample), or a function of `n1` to
     hold a ratio (e.g. `n2 = \(n1) n1/2` for 2:1).
 
+- direction:
+
+  Direction of success, i.e., which side of the success threshold counts
+  as success: `"greater"` if higher estimates are better, `"less"` if
+  lower estimates are better. There is no default, since this depends on
+  the endpoint. `effect`, `null_value`, `crit_value`, and the
+  correlations in
+  [`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
+  keep their sign regardless of `direction`.
+
 - alpha:
 
   One-sided significance level. Defaults to `0.025` (one side of a
   two-sided 5% test, per ICH E9). Set `alpha = 1` to use `crit_value` as
   the only success criterion (no significance requirement).
-
-- direction:
-
-  Direction of success: `"greater"` (estimate above the success
-  threshold) or `"less"` (below). Defaults to the family's conventional
-  direction. It only sets which side of the success threshold counts as
-  success: `effect`, `null_value`, `crit_value`, and the correlations in
-  [`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
-  keep their sign regardless of `direction`.
 
 - null_value:
 
@@ -164,7 +163,7 @@ binom_or_sim(
 
   PoS to achieve, in (0, 1). With `effect_sd > 0`, PoS is capped as n
   grows (SE -\> 0), e.g. at \\\Phi((\delta - \max(\delta_0,
-  \delta\_{\mathrm{rel}}))/\sigma\_{\mathrm{eff}})\\ for
+  c\_{\mathrm{value}}))/\sigma\_{\mathrm{eff}})\\ for
   `direction = "greater"`, where \\\delta_0\\ is `null_value`. PoS may
   also peak at a finite n and then fall towards the upper bound of
   `interval` (e.g. when `effect` is weaker than `crit_value`). The
@@ -195,14 +194,19 @@ binom_or_sim(
 
 - `binom_or_sim()` returns a scalar PoS (`output = "pos"`), or
   (`output = "draws"`) a data frame with `ndraws` rows: the drawn
-  parameters plus
-
-  - `power`: power given the drawn values. Its mean is the PoS.
+  parameters (in argument order) plus
 
   - `se`: the standard error (SE) of the estimate given the drawn
     values.
 
-  - `threshold`: the success threshold.
+  - `crit_alpha`: the significance criterion
+
+  - `crit_value`: the drawn `crit_value`, i.e., relevance criterion.
+
+  - `threshold`: the success threshold, i.e., the strictest of
+    `crit_alpha` and `crit_value`.
+
+  - `power`: power given the drawn values. Its mean is the PoS.
 
   - `estimate`: one simulated observed effect estimate,
     `effect + se * rnorm(1)`.
@@ -227,9 +231,10 @@ p_2(1-p_2)}} & \quad \text{Wald SE, } p_1 =
 \mathrm{expit}(\mathrm{logit}(p_2) + \delta) \\\[8pt\]
 \sigma\_{\mathrm{pred}} &=& \sqrt{\sigma\_{\mathrm{eff}}^2 +
 \mathrm{SE}^2} & \quad \text{predictive SD} \\ (\sigma\_{\mathrm{eff}} =
-\text{effect\\sd}) \\\[4pt\] c &=& \max\\\bigl(\delta_0 +
-z\_{1-\alpha}\\\mathrm{SE},\\\delta\_{\mathrm{rel}}\bigr) & \quad
-\text{success threshold} \\\[4pt\] \mathrm{PoS} &=&
+\text{effect\\sd}) \\\[4pt\] c\_\alpha &=& \delta_0 +
+z\_{1-\alpha}\\\mathrm{SE} & \quad \text{significance criterion}
+\\\[4pt\] c &=& \max\\\bigl(c\_\alpha,\\c\_{\mathrm{value}}\bigr) &
+\quad \text{success threshold} \\\[4pt\] \mathrm{PoS} &=&
 \Phi\\\left(\dfrac{\delta - c}{\sigma\_{\mathrm{pred}}}\right) & \quad
 \Phi = \text{standard normal CDF} \end{array} \$\$
 
@@ -256,7 +261,9 @@ Any `binom_or_sim()` parameter may be a scalar or a distribution:
   [`RBesT::gMAP()`](https://opensource.nibr.com/RBesT/reference/gMAP.html).
 
 - A bayesmeta fit as `effect`. The true effect is then sampled from the
-  posterior predictive distribution for a new study.
+  posterior predictive distribution for a new study. The fit must be on
+  the scale of `effect` (e.g. log rate ratio for
+  [`negbin_rr_sim()`](https://novonordisk-opensource.github.io/pos/reference/negbin_rr.md)).
 
 There is no `effect_sd`: encode uncertainty in the distribution instead.
 See the [simulation
@@ -298,16 +305,16 @@ trials with time-to-event outcomes." *Statistics in Medicine*,
 
 ``` r
 # PoS for a two-arm trial: 400 participants/arm, expected OR = 1.5 (30% events in group 2)
-pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400)
+pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, direction = "greater")
 #> [1] 0.6732242
 
 # Dual criterion: trial is successful only if also observed OR > 1.4
-pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, crit_value = log(1.4))
+pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, direction = "greater", crit_value = log(1.4))
 #> [1] 0.6087992
 
 # Validate against classical power when effect_sd = 0
 # (small difference due to Demidenko variance correction in pwrss):
-pos::binom_or(effect = log(1.5), effect_sd = 0, prob2 = 0.3, n1 = 300, alpha = 0.05)
+pos::binom_or(effect = log(1.5), effect_sd = 0, prob2 = 0.3, n1 = 300, direction = "greater", alpha = 0.05)
 #> [1] 0.7584353
 if (requireNamespace("pwrss", quietly = TRUE)) {
   pwrss::power.z.logistic(base.prob = 0.3, odds.ratio = 1.5, n = 600, alpha = 0.05,
@@ -316,7 +323,7 @@ if (requireNamespace("pwrss", quietly = TRUE)) {
 #> [1] 0.759665
 
 # One-sample test: set n2 = Inf
-pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, n2 = Inf)
+pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, n2 = Inf, direction = "greater")
 #> [1] 0.8187969
 
 # "Less" direction (group 1 odds < group 2 odds): negative effect with direction = "less"
@@ -324,15 +331,15 @@ pos::binom_or(effect = log(1/1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, direc
 #> [1] 0.6324927
 
 # Plot the predictive distribution with success/failure shading
-pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, plot = TRUE)
+pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, direction = "greater", plot = TRUE)
 
 #> [1] 0.6732242
 # Minimum n1 to achieve 80% PoS. n_total = 2*n1 since n2=n1 by default.
-pos::binom_or_n(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3, pos = 0.8)
+pos::binom_or_n(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3, pos = 0.8, direction = "greater")
 #> [1] 1628.672
 
 # Corresponds approximately to pwrss when effect_sd = 0:
-pos::binom_or_n(effect = log(1.5), effect_sd = 0, prob2 = 0.3, pos = 0.8, alpha = 0.05)
+pos::binom_or_n(effect = log(1.5), effect_sd = 0, prob2 = 0.3, pos = 0.8, direction = "greater", alpha = 0.05)
 #> [1] 336.9648
 if (requireNamespace("pwrss", quietly = TRUE)) {
   pwrss::power.z.logistic(base.prob = 0.3, odds.ratio = 1.5, power = 0.8, alpha = 0.05,
@@ -341,22 +348,22 @@ if (requireNamespace("pwrss", quietly = TRUE)) {
 #> [1] 336
 
 # One-sample: set n2 = Inf
-pos::binom_or_n(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3, pos = 0.8, n2 = Inf)
+pos::binom_or_n(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3, pos = 0.8, n2 = Inf, direction = "greater")
 #> [1] 763.1245
 library(distributional)
 set.seed(42)
 
 # Scalar inputs: equivalent to pos::binom_or(effect_sd = 0)
-pos::binom_or_sim(effect = log(1.5), prob2 = 0.3, n1 = 300)
+pos::binom_or_sim(effect = log(1.5), prob2 = 0.3, n1 = 300, direction = "greater")
 #> [1] 0.6503138
 
 # With distributional priors: should be close to the closed-form result
-pos::binom_or_sim(effect = dist_normal(log(1.5), 0.3), prob2 = 0.3, n1 = 300, ndraws = 1e5)
+pos::binom_or_sim(effect = dist_normal(log(1.5), 0.3), prob2 = 0.3, n1 = 300, direction = "greater", ndraws = 1e5)
 #> [1] 0.5763087
-pos::binom_or(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3, n1 = 300)
+pos::binom_or(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3, n1 = 300, direction = "greater")
 #> [1] 0.5764281
 
 # Beta prior on prob2
-pos::binom_or_sim(effect = log(1.5), prob2 = dist_beta(3, 7), n1 = 300, ndraws = 1e5)
+pos::binom_or_sim(effect = log(1.5), prob2 = dist_beta(3, 7), n1 = 300, direction = "greater", ndraws = 1e5)
 #> [1] 0.5949458
 ```

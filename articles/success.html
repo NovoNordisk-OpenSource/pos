@@ -120,12 +120,15 @@ parameters under whichever criteria are active. With significance as the
 only criterion (the default), this is classical power. With
 <code>effect_sd &gt; 0</code>, PoS is power averaged over the
 uncertainty in the true effect. PoS is also called <em>assurance</em> <a href="https://doi.org/10.1002/pst.175" class="external-link">(O’Hagan et al., 2005)</a>.</p>
+<p>The prior is a <em>design prior</em>: it only describes what you
+believe about the true effect when planning. The planned analysis is
+still a frequentist Wald test with no analysis prior.</p>
 <p>The two can differ substantially. Power that ignores uncertainty
 about the true effect is often optimistic:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0.4</span>, effect_sd <span class="op">=</span> <span class="fl">0</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>    <span class="co"># Power</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0.4</span>, effect_sd <span class="op">=</span> <span class="fl">0</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span>    <span class="co"># Power</span></span>
 <span><span class="co">#&gt; [1] 0.8074296</span></span>
-<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0.4</span>, effect_sd <span class="op">=</span> <span class="fl">0.2</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span>  <span class="co"># PoS / assurance</span></span>
+<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0.4</span>, effect_sd <span class="op">=</span> <span class="fl">0.2</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span>  <span class="co"># PoS / assurance</span></span>
 <span><span class="co">#&gt; [1] 0.6919578</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -150,7 +153,7 @@ direction, sum both directions:</p>
 exceed a clinically (or commercially) relevant value <a href="https://doi.org/10.1177/1740774518770661" class="external-link">(Roychoudhury et al.,
 2018)</a>:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0.4</span>, effect_sd <span class="op">=</span> <span class="fl">0.2</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">100</span>, crit_value <span class="op">=</span> <span class="fl">0.4</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0.4</span>, effect_sd <span class="op">=</span> <span class="fl">0.2</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"greater"</span>, crit_value <span class="op">=</span> <span class="fl">0.4</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.5</span></span></code></pre></div>
 <p><img src="success_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="840"></p>
 <p>The dashed black line is the success threshold. Here it is
@@ -162,13 +165,13 @@ PoS of at most 50%.</p>
 </div>
 </div>
 <div class="section level2">
-<h2 id="observed-effect-only">Observed effect only<a class="anchor" aria-label="anchor" href="#observed-effect-only"></a>
+<h2 id="relevance-criterion-only">Relevance criterion only<a class="anchor" aria-label="anchor" href="#relevance-criterion-only"></a>
 </h2>
 <p>Set <code>alpha = 1</code> to drop the significance requirement. This
 is useful for go/no-go criteria in early-phase studies, e.g. “go if the
 observed effect exceeds 0.3”:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0.4</span>, effect_sd <span class="op">=</span> <span class="fl">0.2</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">50</span>, alpha <span class="op">=</span> <span class="fl">1</span>, crit_value <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0.4</span>, effect_sd <span class="op">=</span> <span class="fl">0.2</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">50</span>, direction <span class="op">=</span> <span class="st">"greater"</span>, alpha <span class="op">=</span> <span class="fl">1</span>, crit_value <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.6381632</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -177,7 +180,7 @@ observed effect exceeds 0.3”:</p>
 <p>Set <code>null_value</code> to the non-inferiority margin. Here, the
 new treatment must be no more than 0.2 worse than the reference:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0</span>, effect_sd <span class="op">=</span> <span class="fl">0.1</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">300</span>, null_value <span class="op">=</span> <span class="op">-</span><span class="fl">0.2</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0</span>, effect_sd <span class="op">=</span> <span class="fl">0.1</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">300</span>, direction <span class="op">=</span> <span class="st">"greater"</span>, null_value <span class="op">=</span> <span class="op">-</span><span class="fl">0.2</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.6215687</span></span></code></pre></div>
 <p><img src="success_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="840"></p>
 <p>For ratio measures, the margin is on the log scale,
@@ -188,9 +191,9 @@ e.g. <code>null_value = log(1.25)</code> for a rate ratio with
 <h2 id="direction">Direction<a class="anchor" aria-label="anchor" href="#direction"></a>
 </h2>
 <p><code>direction</code> sets which side of the success threshold is
-success. Each family has a conventional default: <code>"greater"</code>
-for means and binary outcomes, <code>"less"</code> for counts and hazard
-ratios. <code>effect</code>, <code>null_value</code>, and
+success. It has no default, because whether higher or lower is better
+depends on the endpoint, e.g. lower for HbA1c and higher for a response
+rate. <code>effect</code>, <code>null_value</code>, and
 <code>crit_value</code> keep their sign regardless of
 <code>direction</code>:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -208,7 +211,7 @@ ratios. <code>effect</code>, <code>null_value</code>, and
 <p><code>invert = TRUE</code> returns the probability of <em>not</em>
 succeeding:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0.4</span>, effect_sd <span class="op">=</span> <span class="fl">0.2</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">100</span>, invert <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0.4</span>, effect_sd <span class="op">=</span> <span class="fl">0.2</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"greater"</span>, invert <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.3080422</span></span></code></pre></div>
 <p>This is mostly useful in <code><a href="../reference/joint.html">joint()</a></code>, to get the probability
 of a specific outcome pattern, e.g. that one trial succeeds and the

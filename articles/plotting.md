@@ -8,7 +8,7 @@ trials. It is shaded by success and failure:
 
 ``` r
 
-pos::normal_diff(effect = 0.3, effect_sd = 0.15, resid_sd = 1, n1 = 300, crit_value = 0.25, plot = TRUE)
+pos::normal_diff(effect = 0.3, effect_sd = 0.15, resid_sd = 1, n1 = 300, direction = "greater", crit_value = 0.25, plot = TRUE)
 #> [1] 0.615151
 ```
 
@@ -17,7 +17,8 @@ pos::normal_diff(effect = 0.3, effect_sd = 0.15, resid_sd = 1, n1 = 300, crit_va
 The vertical lines are:
 
 - `null_value`: the null value (or non-inferiority margin).
-- `crit_alpha`: the smallest significant estimate.
+- `crit_alpha`: the significance criterion, i.e., the estimate at which
+  the result becomes significant.
 - `crit_value`: the relevance criterion (only if set).
 
 The dashed black line is the success threshold, i.e., the strictest of
@@ -38,6 +39,7 @@ library(distributional)
 pos::negbin_rr_sim(
   effect = RBesT::mixnorm(inf = c(0.7, log(0.7), 0.1), rob = c(0.3, 0, 0.4), sigma = 1),
   mean2 = 1.2, dispersion = 0.5, n1 = 200,
+  direction = "less",
   plot = TRUE
 )
 #> [1] 0.6242785
@@ -55,6 +57,7 @@ pos::normal_diff_sim(
   effect = dist_normal(0.3, 0.15),
   resid_sd = dist_lognormal(0, 0.2),  # Uncertain residual SD
   n1 = 150,
+  direction = "greater",
   crit_value = 0.2,
   plot = TRUE
 )
@@ -96,7 +99,7 @@ region labels. Use `NULL` to remove lines or labels:
 ``` r
 
 pos::normal_diff(
-  effect = 0.3, effect_sd = 0.15, resid_sd = 1, n1 = 300, crit_value = 0.25,
+  effect = 0.3, effect_sd = 0.15, resid_sd = 1, n1 = 300, direction = "greater", crit_value = 0.25,
   plot = list(
     # {pos}-specific arguments
     lines = c(crit_value = "MCID", crit_alpha = "p < 0.025"),  # Drops null_value
@@ -125,8 +128,8 @@ All closed-form functions are vectorized, so curves are one-liners:
 
 # Vectorized calculation of pos
 n1 = 20:400
-the_pos = pos::normal_diff(effect = 0.3, effect_sd = 0.15, resid_sd = 1, n1 = n1)
-the_power = pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 1, n1 = n1)
+the_pos = pos::normal_diff(effect = 0.3, effect_sd = 0.15, resid_sd = 1, n1 = n1, direction = "greater")
+the_power = pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 1, n1 = n1, direction = "greater")
 
 # Plot
 plot(n1, the_pos, type = "l", ylim = c(0, 1), xlab = "Participants per arm", ylab = "PoS")
@@ -155,7 +158,7 @@ df = expand.grid(
   effect = c(0.2, 0.3, 0.4),
   effect_sd = c(0, 0.15)
 )
-df$pos = pos::normal_diff(effect = df$effect, effect_sd = df$effect_sd, resid_sd = 1, n1 = df$n1)
+df$pos = pos::normal_diff(effect = df$effect, effect_sd = df$effect_sd, resid_sd = 1, n1 = df$n1, direction = "greater")
 
 # Plot
 ggplot(df, aes(x = n1, y = pos, color = factor(effect), linetype = factor(effect_sd))) +
@@ -175,7 +178,7 @@ of the expected effect and the uncertainty about it, with contours at
 
 # Calculate pos over scenarios
 df = expand.grid(effect = seq(0, 0.5, by = 0.01), effect_sd = seq(0, 0.3, by = 0.01))
-df$pos = pos::normal_diff(effect = df$effect, effect_sd = df$effect_sd, resid_sd = 1, n1 = 200)
+df$pos = pos::normal_diff(effect = df$effect, effect_sd = df$effect_sd, resid_sd = 1, n1 = 200, direction = "greater")
 
 # Plot
 ggplot(df, aes(x = effect, y = effect_sd)) +
@@ -206,6 +209,7 @@ draws = pos::normal_diff_sim(
   effect = dist_normal(0.3, 0.15),
   resid_sd = dist_lognormal(0, 0.2),
   n1 = 150,
+  direction = "greater",
   crit_value = 0.2,
   output = "draws",
   ndraws = 1e6

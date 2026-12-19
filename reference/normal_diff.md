@@ -22,8 +22,8 @@ normal_diff(
   resid_sd,
   n1,
   n2 = n1,
+  direction,
   alpha = 0.025,
-  direction = "greater",
   null_value = 0,
   crit_value = null_value,
   plot = FALSE,
@@ -36,8 +36,8 @@ normal_diff_n(
   resid_sd,
   pos,
   n2 = NULL,
+  direction,
   alpha = 0.025,
-  direction = "greater",
   null_value = 0,
   crit_value = null_value,
   interval = c(1, 10^6)
@@ -48,8 +48,8 @@ normal_diff_sim(
   resid_sd,
   n1,
   n2 = n1,
+  direction,
   alpha = 0.025,
-  direction = "greater",
   null_value = 0,
   crit_value = null_value,
   ndraws = 1e+05,
@@ -63,8 +63,7 @@ normal_diff_sim(
 
 - effect:
 
-  Mean difference, `mean1 - mean2`. Positive for
-  `direction = "greater"`, negative for `direction = "less"`.
+  Prior mean of the true mean difference, `mean1 - mean2`.
 
 - effect_sd:
 
@@ -95,20 +94,21 @@ normal_diff_sim(
     to fix group 2 (e.g. `Inf` for one-sample), or a function of `n1` to
     hold a ratio (e.g. `n2 = \(n1) n1/2` for 2:1).
 
+- direction:
+
+  Direction of success, i.e., which side of the success threshold counts
+  as success: `"greater"` if higher estimates are better, `"less"` if
+  lower estimates are better. There is no default, since this depends on
+  the endpoint. `effect`, `null_value`, `crit_value`, and the
+  correlations in
+  [`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
+  keep their sign regardless of `direction`.
+
 - alpha:
 
   One-sided significance level. Defaults to `0.025` (one side of a
   two-sided 5% test, per ICH E9). Set `alpha = 1` to use `crit_value` as
   the only success criterion (no significance requirement).
-
-- direction:
-
-  Direction of success: `"greater"` (estimate above the success
-  threshold) or `"less"` (below). Defaults to the family's conventional
-  direction. It only sets which side of the success threshold counts as
-  success: `effect`, `null_value`, `crit_value`, and the correlations in
-  [`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
-  keep their sign regardless of `direction`.
 
 - null_value:
 
@@ -165,7 +165,7 @@ normal_diff_sim(
 
   PoS to achieve, in (0, 1). With `effect_sd > 0`, PoS is capped as n
   grows (SE -\> 0), e.g. at \\\Phi((\delta - \max(\delta_0,
-  \delta\_{\mathrm{rel}}))/\sigma\_{\mathrm{eff}})\\ for
+  c\_{\mathrm{value}}))/\sigma\_{\mathrm{eff}})\\ for
   `direction = "greater"`, where \\\delta_0\\ is `null_value`. PoS may
   also peak at a finite n and then fall towards the upper bound of
   `interval` (e.g. when `effect` is weaker than `crit_value`). The
@@ -196,14 +196,19 @@ normal_diff_sim(
 
 - `normal_diff_sim()` returns a scalar PoS (`output = "pos"`), or
   (`output = "draws"`) a data frame with `ndraws` rows: the drawn
-  parameters plus
-
-  - `power`: power given the drawn values. Its mean is the PoS.
+  parameters (in argument order) plus
 
   - `se`: the standard error (SE) of the estimate given the drawn
     values.
 
-  - `threshold`: the success threshold.
+  - `crit_alpha`: the significance criterion
+
+  - `crit_value`: the drawn `crit_value`, i.e., relevance criterion.
+
+  - `threshold`: the success threshold, i.e., the strictest of
+    `crit_alpha` and `crit_value`.
+
+  - `power`: power given the drawn values. Its mean is the PoS.
 
   - `estimate`: one simulated observed effect estimate,
     `effect + se * rnorm(1)`.
@@ -219,9 +224,10 @@ math notation for `direction == "greater"`: \$\$ \begin{array}{rcll}
 \mathrm{SE} &=& \sigma\sqrt{1/n_1 + 1/n_2} & \quad \text{standard error}
 \\\[4pt\] \sigma\_{\mathrm{pred}} &=& \sqrt{\sigma\_{\mathrm{eff}}^2 +
 \mathrm{SE}^2} & \quad \text{predictive SD} \\ (\sigma\_{\mathrm{eff}} =
-\text{effect\\sd}) \\\[4pt\] c &=& \max\\\bigl(\delta_0 +
-z\_{1-\alpha}\\\mathrm{SE},\\\delta\_{\mathrm{rel}}\bigr) & \quad
-\text{success threshold} \\\[4pt\] \mathrm{PoS} &=&
+\text{effect\\sd}) \\\[4pt\] c\_\alpha &=& \delta_0 +
+z\_{1-\alpha}\\\mathrm{SE} & \quad \text{significance criterion}
+\\\[4pt\] c &=& \max\\\bigl(c\_\alpha,\\c\_{\mathrm{value}}\bigr) &
+\quad \text{success threshold} \\\[4pt\] \mathrm{PoS} &=&
 \Phi\\\left(\dfrac{\delta - c}{\sigma\_{\mathrm{pred}}}\right) & \quad
 \Phi = \text{standard normal CDF} \end{array} \$\$
 
@@ -248,7 +254,9 @@ Any `normal_diff_sim()` parameter may be a scalar or a distribution:
   [`RBesT::gMAP()`](https://opensource.nibr.com/RBesT/reference/gMAP.html).
 
 - A bayesmeta fit as `effect`. The true effect is then sampled from the
-  posterior predictive distribution for a new study.
+  posterior predictive distribution for a new study. The fit must be on
+  the scale of `effect` (e.g. log rate ratio for
+  [`negbin_rr_sim()`](https://novonordisk-opensource.github.io/pos/reference/negbin_rr.md)).
 
 There is no `effect_sd`: encode uncertainty in the distribution instead.
 See the [simulation
@@ -288,16 +296,16 @@ trials with time-to-event outcomes." *Statistics in Medicine*,
 
 ``` r
 # PoS for a two-arm trial: 100 participants/arm
-pos::normal_diff(effect = 1, effect_sd = 0.5, resid_sd = 2, n1 = 100)
+pos::normal_diff(effect = 1, effect_sd = 0.5, resid_sd = 2, n1 = 100, direction = "greater")
 #> [1] 0.7810538
 
 # Dual criterion: trial is successful if p < 2.5% (one-sided; default) and observed difference > 0.1
-pos::normal_diff(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9, n1 = 100, crit_value = 0.1)
+pos::normal_diff(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9, n1 = 100, direction = "greater", crit_value = 0.1)
 #> [1] 0.5844062
 
 # Validate against classical power when effect_sd = 0
 # (using z; slightly above pwr::pwr.t.test() which uses t):
-pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 0.9, n1 = 100, alpha = 0.05)
+pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 0.9, n1 = 100, direction = "greater", alpha = 0.05)
 #> [1] 0.7618199
 if (requireNamespace("pwr", quietly = TRUE)) {
   pwr::pwr.t.test(d = 0.3/0.9, n = 100, alternative = "greater")$power
@@ -305,7 +313,7 @@ if (requireNamespace("pwr", quietly = TRUE)) {
 #> [1] 0.7593159
 
 # One-sample test: set n2 = Inf
-pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 0.9, n1 = 100, n2 = Inf, alpha = 0.05)
+pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 0.9, n1 = 100, n2 = Inf, direction = "greater", alpha = 0.05)
 #> [1] 0.9543404
 power.t.test(delta = 0.3, sd = 0.9, n = 100, type = "one.sample", alternative = "one.sided")$power
 #> [1] 0.9521004
@@ -323,15 +331,16 @@ pos::normal_diff(effect = 0, effect_sd = 0.2, resid_sd = 0.9, n1 = 100,
 
 # Plot the predictive distribution with success/failure shading
 pos::normal_diff(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9, n1 = 100,
+  direction = "greater",
   crit_value = 0.1, plot = TRUE)
 
 #> [1] 0.5844062
 # Minimum n1 to achieve 80% PoS. n_total = 2*n1 since n2=n1 by default.
-pos::normal_diff_n(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9, pos = 0.8)
+pos::normal_diff_n(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9, pos = 0.8, direction = "greater")
 #> [1] 407.9028
 
 # Corresponds to pwr when effect_sd = 0:
-pos::normal_diff_n(effect = 0.3, effect_sd = 0, resid_sd = 0.9, pos = 0.8, alpha = 0.05)
+pos::normal_diff_n(effect = 0.3, effect_sd = 0, resid_sd = 0.9, pos = 0.8, direction = "greater", alpha = 0.05)
 #> [1] 111.286
 if (requireNamespace("pwr", quietly = TRUE)) {
   pwr::pwr.t.test(d = 0.3/0.9, power = 0.8, alternative = "greater")$n
@@ -339,25 +348,25 @@ if (requireNamespace("pwr", quietly = TRUE)) {
 #> [1] 111.9686
 
 # One-sample: set n2 = Inf
-pos::normal_diff_n(effect = 0.3, effect_sd = 0, resid_sd = 0.9, pos = 0.8, n2 = Inf, alpha = 0.05)
+pos::normal_diff_n(effect = 0.3, effect_sd = 0, resid_sd = 0.9, pos = 0.8, n2 = Inf, direction = "greater", alpha = 0.05)
 #> [1] 55.64304
 power.t.test(delta = 0.3, sd = 0.9, power = 0.8, type = "one.sample", alternative = "one.sided")$n
 #> [1] 57.02048
 
 # 2:1 allocation: hold n2 = n1/2 throughout the search (returns n1 so n_total = n1 + n1/2)
-pos::normal_diff_n(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9, pos = 0.8, n2 = \(n1) n1/2)
+pos::normal_diff_n(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9, pos = 0.8, n2 = \(n1) n1/2, direction = "greater")
 #> [1] 611.8541
 library(distributional)
 set.seed(42)
 
 # Scalar inputs: equivalent to pos::normal_diff(effect_sd = 0)
-pos::normal_diff_sim(effect = 1, resid_sd = 2, n1 = 100)
+pos::normal_diff_sim(effect = 1, resid_sd = 2, n1 = 100, direction = "greater")
 #> [1] 0.9424375
 
 # With distributional priors: should be close to the closed-form result
-pos::normal_diff_sim(effect = dist_normal(1, 0.5), resid_sd = 2, n1 = 100, ndraws = 1e5)
+pos::normal_diff_sim(effect = dist_normal(1, 0.5), resid_sd = 2, n1 = 100, direction = "greater", ndraws = 1e5)
 #> [1] 0.7805845
-pos::normal_diff(effect = 1, effect_sd = 0.5, resid_sd = 2, n1 = 100)  # closed-form reference
+pos::normal_diff(effect = 1, effect_sd = 0.5, resid_sd = 2, n1 = 100, direction = "greater")  # closed-form reference
 #> [1] 0.7810538
 
 # Inspect draws to understand sensitivity; all parameters can be distributional
@@ -365,6 +374,7 @@ draws = pos::normal_diff_sim(
   effect = dist_normal(1, 0.5),
   resid_sd = dist_lognormal(-1, 0.6),
   n1 = dist_uniform(60, 80),
+  direction = "greater",
   null_value = dist_uniform(-0.5, 0),  # sensitivity over the non-inferiority margin
   output = "draws"
 )

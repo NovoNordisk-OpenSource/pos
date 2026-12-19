@@ -1,58 +1,49 @@
 # pos: Probability of Success
 
-Closed-form and Monte Carlo Probability of Success (PoS; also called
-assurance) for one- and two-sample tests across the normal, binomial,
-negative binomial, Poisson, and survival families.
+Probability of Success (PoS; also called assurance) for one- and
+two-sample tests across families and effect measures. Includes
+closed-form PoS, sample size for a target PoS, Monte Carlo simulation
+with arbitrary priors, and joint PoS across correlated endpoints and
+studies.
 
 ## Details
 
-All closed-form functions use one-sided Wald z-tests on the Wald scale
-(mean difference, log-OR, log-RR, risk difference, log-rate ratio, rate
-difference, log-HR), with the standard error (SE) evaluated at the point
-`effect`. PoS follows the O'Hagan, Stevens & Campbell (2005) framework:
-\$\$ \mathrm{PoS} = \Phi\\\left(\frac{\delta -
-c}{\sqrt{\sigma\_{\mathrm{eff}}^2 + \mathrm{SE}^2}}\right) \$\$ where
-\\\sigma\_{\mathrm{eff}} =\\ `effect_sd` is the prior SD of the true
-effect. When SE depends on the effect (binomial, negative binomial and
-Poisson families), evaluating it at the point `effect` is a plug-in
-approximation that `*_sim()` avoids. When `crit_value != null_value`,
-the success threshold \\c\\ implements the dual-criterion design of
-Roychoudhury et al. (2018).
+Each family function, e.g.
+[`normal_diff()`](https://novonordisk-opensource.github.io/pos/reference/normal_diff.md),
+comes in three variants:
 
-`*_sim()` functions replace the closed-form prior integration with Monte
-Carlo over arbitrary distributional inputs (Ren & Oakley 2014),
-evaluating SE at each drawn effect. They also accept `RBesT::mix*()`
-objects and bayesmeta fits.
+- `<family>_<measure>()`: closed-form PoS with a normal prior on the
+  true effect (O'Hagan, Stevens & Campbell 2005). Set `effect_sd = 0`
+  for power.
 
-`*_n()` functions invert the PoS formula to find the sample size that
-achieves a target PoS (Chuang-Stein 2006).
+- `<family>_<measure>_n()`: the sample size for a target PoS
+  (Chuang-Stein 2006).
+
+- `<family>_<measure>_sim()`: Monte Carlo PoS with arbitrary priors on
+  any parameter (Ren & Oakley 2014).
 
 [`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
 and
 [`joint_sim()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
-compute the joint PoS across multiple units (tests), organized as
-endpoints within studies, with optional correlations between estimates,
-between the true effects of different endpoints, and between the true
-effects of different studies, using a multivariate normal
-([`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md))
-or a Gaussian copula
-([`joint_sim()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)).
+compute the joint PoS across correlated endpoints and studies.
 
-## Simulation inputs
+Success is decided by a one-sided Wald z-test, optionally combined with
+a relevance criterion (Roychoudhury et al. 2018). The prior is a design
+prior: there is no analysis prior. For `direction = "greater"`, the
+closed-form PoS is \$\$ \mathrm{PoS} = \Phi\\\left(\frac{\delta -
+c}{\sqrt{\sigma\_{\mathrm{eff}}^2 + \mathrm{SE}^2}}\right), \qquad c =
+\max\\\bigl(c\_\alpha,\\c\_{\mathrm{value}}\bigr), \qquad c\_\alpha =
+\delta_0 + z\_{1-\alpha}\\\mathrm{SE} \$\$ where \\\delta\\ is `effect`,
+\\\sigma\_{\mathrm{eff}}\\ is `effect_sd`, SE is the standard error of
+the estimate on the Wald scale, and the success threshold \\c\\ is the
+strictest of the significance criterion \\c\_\alpha\\ (with \\\delta_0\\
+= `null_value`) and the relevance criterion \\c\_{\mathrm{value}}\\
+(`crit_value`).
 
-- distributional objects for any `*_sim()` parameter.
-
-- `RBesT::mix*()` objects for any `*_sim()` parameter.
-
-- A bayesmeta fit as `effect`. Family `*_sim()` functions sample the
-  true effect from the posterior predictive distribution (the
-  distribution of `fit$rposterior(predict = TRUE)`, sampled from the
-  normal mixture in `fit$support` for speed), so PoS is for a new study
-  and includes uncertainty in both the overall effect and heterogeneity.
-  [`joint_sim()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
-  uses `fit$qposterior(predict = TRUE)` to map its Gaussian copula to
-  the same posterior-predictive distribution. The fitted effect must be
-  on the scale and within the domain required by the family.
+See the [package website](https://novonordisk-opensource.github.io/pos/)
+for articles on each outcome type, and the [mathematics
+article](https://novonordisk-opensource.github.io/pos/articles/mathematics.html)
+for derivations.
 
 ## References
 

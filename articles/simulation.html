@@ -122,9 +122,9 @@ simulation reproduces the closed-form solution up to Monte Carlo
 error:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://pkg.mitchelloharawild.com/distributional/" class="external-link">distributional</a></span><span class="op">)</span></span>
-<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_sim</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, n1 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_sim</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8571598</span></span>
-<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, n1 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8589587</span></span></code></pre></div>
 <p>For binomial, negative binomial, and Poisson effect measures, the
 standard error depends on the effect. The closed-form evaluates it at
@@ -133,30 +133,32 @@ the point <code>effect</code> (a “plug-in” approximation), whereas
 usually negligible, but can reach a few percentage points when
 <code>effect_sd</code> is large and events are rare:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/binom_or.html">binom_or_sim</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, <span class="fl">0.8</span><span class="op">)</span>, prob2 <span class="op">=</span> <span class="fl">0.05</span>, n1 <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/binom_or.html">binom_or_sim</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, <span class="fl">0.8</span><span class="op">)</span>, prob2 <span class="op">=</span> <span class="fl">0.05</span>, n1 <span class="op">=</span> <span class="fl">200</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.4642918</span></span>
-<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/binom_or.html">binom_or</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.8</span>, prob2 <span class="op">=</span> <span class="fl">0.05</span>, n1 <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
+<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/binom_or.html">binom_or</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.8</span>, prob2 <span class="op">=</span> <span class="fl">0.05</span>, n1 <span class="op">=</span> <span class="fl">200</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.4560864</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="uncertainty-on-everything">Uncertainty on everything<a class="anchor" aria-label="anchor" href="#uncertainty-on-everything"></a>
 </h2>
-<p>Any parameter can take a <a href="https://pkg.mitchelloharawild.com/distributional/" class="external-link"><code>{distributional}</code></a>
+<p>Any parameter can take a <a href="https://pkg.mitchelloharawild.com/distributional/" class="external-link"><code>distributional</code></a>
 object, including the sample size and success criteria. Below, the
-residual SD is uncertain, recruitment may fall short, and we are unsure
-whether the non-inferiority margin will be 0.2 or 0.3:</p>
+residual SD is uncertain, recruitment may fall short, and the
+non-inferiority margin is not yet settled, somewhere between 0.2 and
+0.3:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_sim</a></span><span class="op">(</span></span>
 <span>  effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.1</span><span class="op">)</span>,</span>
 <span>  resid_sd <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_lognormal.html" class="external-link">dist_lognormal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, <span class="fl">0.15</span><span class="op">)</span>,</span>
 <span>  n1 <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_uniform.html" class="external-link">dist_uniform</a></span><span class="op">(</span><span class="fl">250</span>, <span class="fl">300</span><span class="op">)</span>,</span>
+<span>  direction <span class="op">=</span> <span class="st">"greater"</span>,</span>
 <span>  null_value <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_uniform.html" class="external-link">dist_uniform</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.3</span>, <span class="op">-</span><span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.7259566</span></span></code></pre></div>
 <p>Non-normal priors work too. For example, if earlier data rule out
 harm, truncate the effect prior at zero:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_sim</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_truncated.html" class="external-link">dist_truncated</a></span><span class="op">(</span><span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.2</span><span class="op">)</span>, lower <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">150</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_sim</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_truncated.html" class="external-link">dist_truncated</a></span><span class="op">(</span><span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.2</span><span class="op">)</span>, lower <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">150</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.5420102</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -174,13 +176,13 @@ mixing in a vague component:</p>
 <span>  rob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,      <span class="co"># Vague component</span></span>
 <span>  sigma <span class="op">=</span> <span class="fl">1</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_sim</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="va">effect_prior</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
+<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_sim</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="va">effect_prior</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">200</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.698313</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="meta-analysis-with-bayesmeta">Meta-analysis with <code>bayesmeta</code><a class="anchor" aria-label="anchor" href="#meta-analysis-with-bayesmeta"></a>
 </h2>
-<p>A <a href="https://cran.r-project.org/package=bayesmeta" class="external-link"><code>{bayesmeta}</code></a>
+<p>A <a href="https://cran.r-project.org/package=bayesmeta" class="external-link"><code>bayesmeta</code></a>
 fit can be passed as <code>effect</code>. The true effect in the new
 study is then drawn from the posterior predictive distribution,
 including uncertainty in both the overall effect and the between-study
@@ -191,7 +193,7 @@ heterogeneity. Here, three earlier studies of a log rate ratio:</p>
 <span>  sigma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.16</span>, <span class="fl">0.19</span>, <span class="fl">0.21</span><span class="op">)</span>,</span>
 <span>  tau.prior <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">tau</span><span class="op">)</span> <span class="fu">bayesmeta</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/bayesmeta/man/dhalfnormal.html" class="external-link">dhalfnormal</a></span><span class="op">(</span><span class="va">tau</span>, scale <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr_sim</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="va">fit</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">150</span><span class="op">)</span></span>
+<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr_sim</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="va">fit</span>, mean2 <span class="op">=</span> <span class="fl">1.2</span>, dispersion <span class="op">=</span> <span class="fl">0.5</span>, n1 <span class="op">=</span> <span class="fl">150</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.6211993</span></span></code></pre></div>
 <p>The fit must be on the scale of <code>effect</code> (log rate ratio
 here).</p>
@@ -205,34 +207,38 @@ here).</p>
 <span>  effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.2</span><span class="op">)</span>,</span>
 <span>  resid_sd <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_lognormal.html" class="external-link">dist_lognormal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span>, <span class="fl">0.2</span><span class="op">)</span>,</span>
 <span>  n1 <span class="op">=</span> <span class="fl">200</span>,</span>
+<span>  direction <span class="op">=</span> <span class="st">"greater"</span>,</span>
 <span>  output <span class="op">=</span> <span class="st">"draws"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">draws</span><span class="op">)</span></span>
-<span><span class="co">#&gt;        effect  resid_sd  n1 null_value alpha crit_value  n2     power</span></span>
-<span><span class="co">#&gt; 1 0.115335864 0.7705730 200          0 0.025          0 200 0.3216072</span></span>
-<span><span class="co">#&gt; 2 0.007013131 0.8461177 200          0 0.025          0 200 0.0302537</span></span>
-<span><span class="co">#&gt; 3 0.196117502 1.0951275 200          0 0.025          0 200 0.4328413</span></span>
-<span><span class="co">#&gt; 4 0.412771608 0.7845653 200          0 0.025          0 200 0.9995186</span></span>
-<span><span class="co">#&gt; 5 0.329255044 0.9109483 200          0 0.025          0 200 0.9509826</span></span>
-<span><span class="co">#&gt; 6 0.784638735 1.5309601 200          0 0.025          0 200 0.9992251</span></span>
-<span><span class="co">#&gt;           se threshold   estimate success</span></span>
-<span><span class="co">#&gt; 1 0.07705730 0.1510295 0.05704170   FALSE</span></span>
-<span><span class="co">#&gt; 2 0.08461177 0.1658360 0.08383806   FALSE</span></span>
-<span><span class="co">#&gt; 3 0.10951275 0.2146410 0.17121789   FALSE</span></span>
-<span><span class="co">#&gt; 4 0.07845653 0.1537720 0.46187965    TRUE</span></span>
-<span><span class="co">#&gt; 5 0.09109483 0.1785426 0.35650989    TRUE</span></span>
-<span><span class="co">#&gt; 6 0.15309601 0.3000627 0.82633988    TRUE</span></span></code></pre></div>
-<p>The first columns are the drawn parameters. Then:</p>
+<span><span class="co">#&gt;        effect  resid_sd  n1  n2 alpha null_value         se crit_alpha</span></span>
+<span><span class="co">#&gt; 1 0.115335864 0.7705730 200 200 0.025          0 0.07705730  0.1510295</span></span>
+<span><span class="co">#&gt; 2 0.007013131 0.8461177 200 200 0.025          0 0.08461177  0.1658360</span></span>
+<span><span class="co">#&gt; 3 0.196117502 1.0951275 200 200 0.025          0 0.10951275  0.2146410</span></span>
+<span><span class="co">#&gt; 4 0.412771608 0.7845653 200 200 0.025          0 0.07845653  0.1537720</span></span>
+<span><span class="co">#&gt; 5 0.329255044 0.9109483 200 200 0.025          0 0.09109483  0.1785426</span></span>
+<span><span class="co">#&gt; 6 0.784638735 1.5309601 200 200 0.025          0 0.15309601  0.3000627</span></span>
+<span><span class="co">#&gt;   crit_value threshold     power   estimate success</span></span>
+<span><span class="co">#&gt; 1          0 0.1510295 0.3216072 0.05704170   FALSE</span></span>
+<span><span class="co">#&gt; 2          0 0.1658360 0.0302537 0.08383806   FALSE</span></span>
+<span><span class="co">#&gt; 3          0 0.2146410 0.4328413 0.17121789   FALSE</span></span>
+<span><span class="co">#&gt; 4          0 0.1537720 0.9995186 0.46187965    TRUE</span></span>
+<span><span class="co">#&gt; 5          0 0.1785426 0.9509826 0.35650989    TRUE</span></span>
+<span><span class="co">#&gt; 6          0 0.3000627 0.9992251 0.82633988    TRUE</span></span></code></pre></div>
+<p>The columns follow the computation:</p>
 <ul>
-<li>
-<code>power</code>: power given the drawn values, i.e., the
-probability that the estimate meets all criteria.</li>
+<li>The drawn parameters, in argument order.</li>
 <li>
 <code>se</code>: the standard error (SE) of the estimate given the
 drawn values.</li>
 <li>
-<code>threshold</code>: the success threshold, i.e., success if the
-estimate exceeds it (for <code>direction = "greater"</code>).</li>
+<code>crit_alpha</code> (significance criterion),
+<code>crit_value</code> (relevance criterion), and
+<code>threshold</code> (success criterion - the strictest of the
+two).</li>
+<li>
+<code>power</code>: power given the drawn values, i.e., the
+probability that the estimate meets all criteria.</li>
 <li>
 <code>estimate</code>: one simulated observed effect estimate,
 <code>effect + se * rnorm(1)</code>.</li>
@@ -241,6 +247,9 @@ estimate exceeds it (for <code>direction = "greater"</code>).</li>
 success side of <code>threshold</code>, as in
 <code><a href="../reference/joint.html">joint_sim()</a></code>.</li>
 </ul>
+<p>For example, <code>mean(draws$threshold == draws$crit_value)</code>
+is the share of draws in which the relevance criterion is the stricter
+one.</p>
 <p>The mean of <code>power</code> is the PoS, and its Monte Carlo error
 is small. The mean of <code>success</code> is also the PoS, but with
 more Monte Carlo error:</p>
@@ -279,8 +288,8 @@ success criteria. This ignores the <strong>true value</strong> and thus
 also ignores the possibility of false positives. Because positive
 effects are usually expected and <code>alpha</code> is usually strict,
 the probability of a false positive is usually low. But when a zero
-effect is plausible and the effect relevance criterion dominates, it is
-worth assessing.</p>
+effect is plausible and the relevance criterion dominates, it is worth
+assessing.</p>
 <p>Say 25% of the candidate treatments in this field have effects around
 zero and the other 75% work with an effect around 0.2. Then the effect
 prior is a mixture:</p>
@@ -289,6 +298,7 @@ prior is a mixture:</p>
 <span>  effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_mixture.html" class="external-link">dist_mixture</a></span><span class="op">(</span><span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">0.0</span>, <span class="fl">0.1</span><span class="op">)</span>, <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.1</span><span class="op">)</span>, weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.25</span>, <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  resid_sd <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  n1 <span class="op">=</span> <span class="fl">200</span>,</span>
+<span>  direction <span class="op">=</span> <span class="st">"greater"</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">1</span>,  <span class="co"># No statistical significance criterion; only crit_value = 0</span></span>
 <span>  output <span class="op">=</span> <span class="st">"draws"</span></span>
 <span><span class="op">)</span></span></code></pre></div>

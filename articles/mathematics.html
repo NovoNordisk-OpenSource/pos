@@ -194,29 +194,26 @@ shorthand <span class="math inline">\text{SE} =
 was popularized in <span class="citation">O’Hagan et al.
 (2005)</span>.</p>
 <p>In {pos}, following <span class="citation">Roychoudhury et al.
-(2018)</span>, the success threshold is set by the strictest of the
-criteria implied by the relevance criterion and the critical value of
-the significance test. For the success sense we derived above, with a
-relevance criterion <span class="math inline">\delta_\text{rel}</span>,
-a one-sided significance level <span class="math inline">\alpha</span>,
-and a null value of <span class="math inline">\delta_0</span>, this
-gives</p>
-<p><span class="math display">c = \min\left(\delta_0 -
-z_{1-\alpha}\,\sigma_{\hat{\theta}\, |\,\theta}\,(\delta),\,
-\delta_\text{rel}\right),</span></p>
+(2018)</span>, the success threshold is the strictest of two criteria:
+the significance criterion <span class="math inline">c_\alpha</span>,
+i.e., the critical value of the significance test, and the relevance
+criterion <span class="math inline">c_\text{value}</span>. For the
+success sense we derived above, with a one-sided significance level
+<span class="math inline">\alpha</span> and a null value of <span class="math inline">\delta_0</span>, this gives</p>
+<p><span class="math display">c_\alpha = \delta_0 -
+z_{1-\alpha}\,\sigma_{\hat{\theta}\, |\,\theta}\,(\delta) \qquad
+\text{and} \qquad c = \min\left(c_\alpha,\,
+c_\text{value}\right),</span></p>
 <p>where <span class="math inline">\Phi\left(z_{1-\alpha}\right) = 1 -
-\alpha</span>. The expression for the opposite success sense is very
+\alpha</span>. The expressions for the opposite success sense are very
 similar: exchange <span class="math inline">\min \leftrightarrow
-\max</span>, and switch the sign of the second term in the first
-argument.</p>
+\max</span>, and switch the sign of the second term in <span class="math inline">c_\alpha</span>.</p>
 <div class="tip">
-<p>In stating the above significance criterion, that is the first
-argument to the <span class="math inline">\min(\cdot,\, \cdot)</span>,
-we have glossed over one subtlety that it is worth discussing in more
-detail. In practice, we will have an estimator not just for the effect,
-but also for its standard error. More formally, to perform a
-significance test on a realized study, we consider the Wald test
-statistic</p>
+<p>In stating the above significance criterion <span class="math inline">c_\alpha</span>, we have glossed over one subtlety
+that it is worth discussing in more detail. In practice, we will have an
+estimator not just for the effect, but also for its standard error. More
+formally, to perform a significance test on a realized study, we
+consider the Wald test statistic</p>
 <p><span class="math display">\hat z_\text{study} = \frac{\hat\theta -
 \delta_0}{\sigma_{\hat\theta\,|\,\theta}(\hat\theta)},</span></p>
 <p>where we evaluate the standard error at the estimator <span class="math inline">\hat\theta</span>, rather than at the true value
@@ -596,7 +593,7 @@ I_\text{new}(\text{LRR},\, \mu_2) =
 <p>We already derived the joint Fisher information for <span class="math inline">(\mu_1,\, \mu_2)</span> in the section on the <a href="#negative_binomial_rate_ratio">negative-binomial rate ratio</a>.
 The effect measure we want this time is the rate difference, namely</p>
 <p><span class="math display">\text{RD} = \mu_1 - \mu_2.</span></p>
-<p>This has the same function form as the <a href="#binomial_risk_difference">binomial risk difference</a>, and hence
+<p>This has the same functional form as the <a href="#binomial_risk_difference">binomial risk difference</a>, and hence
 the Jacobians will also have the same functional form as for that. Using
 those, we find that the joint Fisher information for <span class="math inline">(\text{RD},\, \mu_2)</span> is</p>
 <p><span class="math display">
@@ -676,7 +673,7 @@ I(\mu_1,\, \mu_2) =
 </span></p>
 <p>The effect measure is simply the untransformed mean difference:</p>
 <p><span class="math display">\text{MD} = \mu_1 - \mu_2.</span></p>
-<p>This has the same function form as the <a href="#binomial_risk_difference">binomial risk difference</a>, and hence
+<p>This has the same functional form as the <a href="#binomial_risk_difference">binomial risk difference</a>, and hence
 the Jacobians will also have the same functional form as for that. Using
 those, we find that the joint Fisher information for <span class="math inline">(\text{MD},\, \mu_2)</span> is</p>
 <p><span class="math display">

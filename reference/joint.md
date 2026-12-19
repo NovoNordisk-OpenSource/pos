@@ -14,7 +14,7 @@ and units may use different families.
 ``` r
 joint(
   studies,
-  cor_estimate = 0,
+  cor_estimate = NULL,
   cor_effect = NULL,
   cor_study = NULL,
   output = c("pos", "units")
@@ -22,7 +22,7 @@ joint(
 
 joint_sim(
   studies,
-  cor_estimate = 0,
+  cor_estimate = NULL,
   cor_effect = NULL,
   cor_study = NULL,
   ndraws = 1e+05,
@@ -41,14 +41,15 @@ joint_sim(
   [`binom_or()`](https://novonordisk-opensource.github.io/pos/reference/binom_or.md),
   [`negbin_rr()`](https://novonordisk-opensource.github.io/pos/reference/negbin_rr.md),
   [`surv_hr()`](https://novonordisk-opensource.github.io/pos/reference/surv_hr.md);
-  not `*_sim()`), `effect`, `effect_sd`, and the family's parameters
-  (plus optional `n2`, `alpha`, `null_value`, `crit_value`,
-  `direction`). Endpoint names are matched to `cor_estimate`; study
-  names to `cor_study`. In `joint_sim()` there is no `effect_sd`;
-  instead any endpoint parameter (including `effect`) may be a
-  `distributional` or `RBesT::mix*()` object encoding uncertainty. A
-  bayesmeta fit may be supplied as `effect`; its posterior predictive
-  distribution for a new study is used (`predict = TRUE`).
+  not `*_sim()`), `effect`, `effect_sd` (`0` for a known effect),
+  `direction`, and the family's parameters (plus optional `n2`, `alpha`,
+  `null_value`, `crit_value`). Endpoint names are matched to
+  `cor_estimate`; study names to `cor_study`. In `joint_sim()` there is
+  no `effect_sd`; instead any endpoint parameter (including `effect`)
+  may be a `distributional` or `RBesT::mix*()` object encoding
+  uncertainty. A bayesmeta fit may be supplied as `effect`; its
+  posterior predictive distribution for a new study is used
+  (`predict = TRUE`).
 
   An endpoint may also set `invert = TRUE` so that the opposite side of
   its success threshold (the other half-line) counts as success. This
@@ -62,7 +63,9 @@ joint_sim(
   Either a scalar in \[-1, 1\] (applied to all distinct endpoint pairs)
   or a correlation matrix with `dimnames` matching the endpoint names.
   Correlation applies to the Wald scale, regardless of `direction` (see
-  Details). Default `0`.
+  Details). It has no default: it must be given when a study has two or
+  more endpoints, and is ignored otherwise. See Details for how to
+  choose a value.
 
 - cor_effect:
 
@@ -148,8 +151,8 @@ true effect and \\\varepsilon\_{s,e}\\ is the sampling error, and
 success is a half-line \\\\\hat\theta\_{s,e} \< c\_{s,e}\\\\ or
 \\\\\hat\theta\_{s,e} \> c\_{s,e}\\\\, where the success threshold
 \\c\_{s,e}\\ is the strictest of the two criteria, `crit_alpha`
-(significance) and `crit_value` (computed by each family function from
-its Wald SE).
+(significance) and `crit_value` (relevance). Each family function
+computes it from its Wald SE.
 
 Stacking all present \\(s,e)\\ units, \\\hat\theta\\ is multivariate
 normal with mean \\\delta\\ (the assumed `effect` per unit) and
@@ -235,7 +238,7 @@ even though effects may be marginally normal, their joint distribution
 is not necessarily multivariate normal, so this is an additional
 assumption.
 
-For `distributional` priors and to avoid the plug-in (Jensen) bias, use
+For distributional priors and to avoid the plug-in (Jensen) bias, use
 the Monte Carlo `joint_sim()`.
 
 Each draw simulates all units: true effects are drawn from their priors
@@ -265,13 +268,14 @@ one row per draw \\\times\\ endpoint \\\times\\ quantity, with columns
 endpoint meet its success threshold?) and `success` (did all endpoints
 succeed?). The `variable` column holds each endpoint's drawn `effect`,
 any other parameter that varies across draws (i.e. given a
-`distributional` prior), and the per-draw `se`, `threshold` and
-`estimate`. This supports common diagnostics: finding which inputs drive
-the joint PoS (relate `value` to `success` for a chosen `variable`),
-per-endpoint marginal PoS (`mean(met)` by endpoint), spotting the
-endpoint that fails most often, faceted plots of the simulated
-estimates, and pivoting back to wide form. Constant inputs (e.g. a fixed
-`n1`) are omitted to keep the table focused on what varies.
+`distributional` prior), and the per-draw `se`, `crit_alpha`,
+`threshold` and `estimate`. This supports common diagnostics: finding
+which inputs drive the joint PoS (relate `value` to `success` for a
+chosen `variable`), per-endpoint marginal PoS (`mean(met)` by endpoint),
+spotting the endpoint that fails most often, faceted plots of the
+simulated estimates, and pivoting back to wide form. Constant inputs
+(e.g. a fixed `n1`) are omitted to keep the table focused on what
+varies.
 
 ## Functions
 
@@ -294,11 +298,11 @@ estimates, and pivoting back to wide form. Constant inputs (e.g. a fixed
 # 1) Multiple studies, one shared (normal) primary endpoint, fully shared effect
 studies1 = list(
   study_a = list(primary = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1,
-                                resid_sd = 1, n1 = 200)),
+                                resid_sd = 1, n1 = 200, direction = "greater")),
   study_b = list(primary = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1,
-                                resid_sd = 1, n1 = 150)),
+                                resid_sd = 1, n1 = 150, direction = "greater")),
   study_c = list(primary = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1,
-                                resid_sd = 1, n1 = 300))
+                                resid_sd = 1, n1 = 300, direction = "greater"))
 )
 pos::joint(studies1, cor_study = 1)
 #> [1] 0.8155448
@@ -310,11 +314,11 @@ pos::joint(studies1, cor_study = 1)
 studies2 = list(
   study_a = list(
     cont  = list(fn = pos::normal_diff, effect = 0.3, effect_sd = 0.10,
-                 resid_sd = 1, n1 = 300, crit_value = 0.1),
+                 resid_sd = 1, n1 = 300, direction = "greater", crit_value = 0.1),
     count = list(fn = pos::negbin_rr, effect = log(0.8), effect_sd = 0.15,
-                 mean2 = 1.2, dispersion = 0.5, n1 = 300, null_value = log(1.25)),
+                 mean2 = 1.2, dispersion = 0.5, n1 = 300, direction = "less", null_value = log(1.25)),
     bin   = list(fn = pos::binom_or, effect = log(1.5), effect_sd = 0.20,
-                 prob2 = 0.3, n1 = 600, null_value = log(1.1), crit_value = log(1.2))
+                 prob2 = 0.3, n1 = 600, direction = "greater", null_value = log(1.1), crit_value = log(1.2))
   )
 )
 # Correlations are on the Wald scale. `count` improves downwards (log-RR < 0),
@@ -332,15 +336,16 @@ set.seed(42)  # Reproducible results with 3 or more units (endpoints across stud
 studies3 = list(
   study_a = list(
     primary   = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.10,
-                     resid_sd = 1, n1 = 200, crit_value = 0.2),
+                     resid_sd = 1, n1 = 200, direction = "greater", crit_value = 0.2),
     responder = list(fn = pos::binom_or, effect = log(2.0), effect_sd = 0.20,
-                     prob2 = 0.2, n1 = 400, null_value = log(1.1))
+                     prob2 = 0.2, n1 = 400, direction = "greater", null_value = log(1.1))
   ),
   study_b = list(
     primary = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.10,
-                   resid_sd = 1, n1 = 150, crit_value = 0.1),
+                   resid_sd = 1, n1 = 150, direction = "greater", crit_value = 0.1),
     count   = list(fn = pos::negbin_rr, effect = log(0.8), effect_sd = 0.15,
                    mean2 = 1.0, dispersion = 0.4, n1 = 150,
+                   direction = "less",
                    null_value = log(1.25), crit_value = log(0.95))
   )
 )
@@ -351,7 +356,7 @@ pos::joint(studies3, cor_estimate = cor_estimate3, cor_effect = cor_effect3, cor
 #> [1] 0.6355308
 
 # 4) Outcome pattern: probability that study A succeeds but replicate study B fails
-trial = list(fn = pos::normal_diff, effect = 0.25, effect_sd = 0.1, resid_sd = 1, n1 = 250)
+trial = list(fn = pos::normal_diff, effect = 0.25, effect_sd = 0.1, resid_sd = 1, n1 = 250, direction = "greater")
 pos::joint(list(study_a = list(primary = trial),
                 study_b = list(primary = c(trial, invert = TRUE))),
            cor_study = 1)
@@ -370,9 +375,9 @@ set.seed(42)
 
 # Two correlated endpoints in one study, with distributional priors
 studies = list(study_a = list(
-  cont = list(fn = pos::normal_diff, effect = dist_normal(0.4, 0.1), resid_sd = 1, n1 = 300),
+  cont = list(fn = pos::normal_diff, effect = dist_normal(0.4, 0.1), resid_sd = 1, n1 = 300, direction = "greater"),
   bin  = list(fn = pos::binom_or,    effect = dist_normal(log(1.6), 0.2),
-              prob2 = dist_beta(3, 7), n1 = 300)
+              prob2 = dist_beta(3, 7), n1 = 300, direction = "greater")
 ))
 cor_e = matrix(c(1, 0.4, 0.4, 1), 2, 2, dimnames = list(c("cont", "bin"), c("cont", "bin")))
 pos::joint_sim(studies, cor_estimate = cor_e, cor_effect = 0.8, ndraws = 1e5)
@@ -380,14 +385,14 @@ pos::joint_sim(studies, cor_estimate = cor_e, cor_effect = 0.8, ndraws = 1e5)
 
 # With Gaussian priors it agrees with the closed-form joint()
 studies_g = list(study_a = list(
-  cont = list(fn = pos::normal_diff, effect = dist_normal(0.4, 0.1), resid_sd = 1, n1 = 300),
-  bin  = list(fn = pos::binom_or,    effect = dist_normal(log(1.6), 0.2), prob2 = 0.3, n1 = 300)
+  cont = list(fn = pos::normal_diff, effect = dist_normal(0.4, 0.1), resid_sd = 1, n1 = 300, direction = "greater"),
+  bin  = list(fn = pos::binom_or,    effect = dist_normal(log(1.6), 0.2), prob2 = 0.3, n1 = 300, direction = "greater")
 ))
 pos::joint_sim(studies_g, cor_estimate = cor_e, cor_effect = 0.8, ndraws = 1e5)
 #> [1] 0.68561
 pos::joint(list(study_a = list(
-  cont = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1, resid_sd = 1, n1 = 300),
-  bin  = list(fn = pos::binom_or,    effect = log(1.6), effect_sd = 0.2, prob2 = 0.3, n1 = 300)
+  cont = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1, resid_sd = 1, n1 = 300, direction = "greater"),
+  bin  = list(fn = pos::binom_or,    effect = log(1.6), effect_sd = 0.2, prob2 = 0.3, n1 = 300, direction = "greater")
 )), cor_estimate = cor_e, cor_effect = 0.8)
 #> [1] 0.6879657
 

@@ -22,6 +22,7 @@ pos::normal_diff(
   effect = 2, effect_sd = 1,  # Normal(2, 1) prior on the true mean difference
   resid_sd = 3,               # Residual SD
   n1 = 100,                   # n2 = n1 by default
+  direction = "greater",
   plot = TRUE
 )
 #> [1] 0.8589587
@@ -29,14 +30,14 @@ pos::normal_diff(
 
 ![](continuous_files/figure-html/unnamed-chunk-2-1.png)
 
-The default success criterion is one-sided significance at
-`alpha = 0.025` in the `"greater"` direction. Ignoring the uncertainty
-about the true effect (`effect_sd = 0`) gives classical power, which is
-considerably more optimistic:
+Success is one-sided significance at `alpha = 0.025` (the default) in
+the `"greater"` direction. Ignoring the uncertainty about the true
+effect (`effect_sd = 0`) gives classical power, which is considerably
+more optimistic:
 
 ``` r
 
-pos::normal_diff(effect = 2, effect_sd = 0, resid_sd = 3, n1 = 100)
+pos::normal_diff(effect = 2, effect_sd = 0, resid_sd = 3, n1 = 100, direction = "greater")
 #> [1] 0.9970571
 ```
 
@@ -53,7 +54,7 @@ for a few plausible correlations:
 ``` r
 
 rho = c(0, 0.3, 0.5, 0.7)
-pos::normal_diff(effect = 2, effect_sd = 1, resid_sd = 3 * sqrt(1 - rho^2), n1 = 100)
+pos::normal_diff(effect = 2, effect_sd = 1, resid_sd = 3 * sqrt(1 - rho^2), n1 = 100, direction = "greater")
 #> [1] 0.8589587 0.8683482 0.8851902 0.9108078
 ```
 
@@ -82,7 +83,7 @@ group 1’s difference from that value, tested against `null_value`.
 
 ``` r
 
-pos::normal_diff(effect = 2, effect_sd = 1, resid_sd = 3, n1 = 50, n2 = Inf)
+pos::normal_diff(effect = 2, effect_sd = 1, resid_sd = 3, n1 = 50, n2 = Inf, direction = "greater")
 #> [1] 0.8589587
 ```
 
@@ -119,7 +120,8 @@ library(distributional)
 pos::normal_diff_sim(
   effect = dist_normal(2, 1),
   resid_sd = dist_lognormal(log(3), 0.2),
-  n1 = dist_uniform(80, 120)
+  n1 = dist_uniform(80, 120),
+  direction = "greater"
 )
 #> [1] 0.8483539
 ```
@@ -135,9 +137,9 @@ allocation (`n2 = n1/2`):
 
 ``` r
 
-pos::normal_diff_n(effect = 2, effect_sd = 1, resid_sd = 3, pos = 0.8)
+pos::normal_diff_n(effect = 2, effect_sd = 1, resid_sd = 3, pos = 0.8, direction = "greater")
 #> [1] 63.19588
-pos::normal_diff_n(effect = 2, effect_sd = 1, resid_sd = 3, pos = 0.8, n2 = \(n1) n1 / 2)
+pos::normal_diff_n(effect = 2, effect_sd = 1, resid_sd = 3, pos = 0.8, n2 = \(n1) n1 / 2, direction = "greater")
 #> [1] 94.79382
 ```
 

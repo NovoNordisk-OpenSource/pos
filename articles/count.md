@@ -11,7 +11,7 @@ e.g. exacerbations, falls, hospital admissions, or defects per unit.
 | [`pos::poisson_rr()`](https://novonordisk-opensource.github.io/pos/reference/poisson_rr.md) | log rate ratio | Poisson regression |
 | [`pos::poisson_rd()`](https://novonordisk-opensource.github.io/pos/reference/poisson_rd.md) | rate difference | Wald test on the rate difference |
 
-They default to `direction = "less"`, since fewer events is typically
+The examples use `direction = "less"`, since fewer events is typically
 better in clinical trials. So a beneficial `effect` is negative.
 
 ## Rate ratio
@@ -30,6 +30,7 @@ pos::negbin_rr(
   mean2 = 1.6 * 1,   # Group 2 rate x follow-up time
   dispersion = 0.8,  # Overdispersion phi = 1/theta
   n1 = 150,
+  direction = "less",
   plot = TRUE
 )
 #> [1] 0.6391435
@@ -53,7 +54,7 @@ participant. But with overdispersion, the returns diminish quickly:
 ``` r
 
 years = c(0.5, 1, 2, 3, 4)
-pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6 * years, dispersion = 0.8, n1 = 150)
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6 * years, dispersion = 0.8, n1 = 150, direction = "less")
 #> [1] 0.5209102 0.6391435 0.7146955 0.7424759 0.7568253
 ```
 
@@ -67,9 +68,9 @@ overestimates PoS:
 
 ``` r
 
-pos::poisson_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, n1 = 150)
+pos::poisson_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, n1 = 150, direction = "less")
 #> [1] 0.8114402
-pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, n1 = 150)
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, n1 = 150, direction = "less")
 #> [1] 0.6391435
 ```
 
@@ -80,7 +81,7 @@ exceeds, say, 30%:
 
 ``` r
 
-pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, n1 = 150, crit_value = log(0.7))
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, n1 = 150, direction = "less", crit_value = log(0.7))
 #> [1] 0.5
 ```
 
@@ -106,7 +107,8 @@ pos::negbin_rr_sim(
   effect = dist_normal(log(0.7), 0.15),
   mean2 = dist_lognormal(log(1.6), 0.2),       # Group 2 rate centered on 1.6
   dispersion = dist_lognormal(log(0.8), 0.4),  # Overdispersion centered on 0.8
-  n1 = 150
+  n1 = 150,
+  direction = "less"
 )
 #> [1] 0.6308077
 ```
@@ -123,7 +125,8 @@ pos::negbin_rr_sim(
   effect = RBesT::mixnorm(inf = c(0.8, log(0.7), 0.15), rob = c(0.2, 0, 0.5), sigma = 1),
   mean2 = RBesT::mixgamma(c(1, 32, 20)),  # shape 32, rate 20, i.e., mean 1.6
   dispersion = 0.8,
-  n1 = 150
+  n1 = 150,
+  direction = "less"
 )
 #> [1] 0.5647181
 ```
@@ -140,7 +143,7 @@ from 1.6 to 1.1 events:
 
 ``` r
 
-pos::negbin_rd(effect = -0.5, effect_sd = 0.2, mean2 = 1.6, dispersion = 0.8, n1 = 150)
+pos::negbin_rd(effect = -0.5, effect_sd = 0.2, mean2 = 1.6, dispersion = 0.8, n1 = 150, direction = "less")
 #> [1] 0.6627795
 ```
 
@@ -155,7 +158,7 @@ it:
 
 ``` r
 
-pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, n1 = 100, n2 = Inf)
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, n1 = 100, n2 = Inf, direction = "less")
 #> [1] 0.6956717
 ```
 
@@ -163,7 +166,7 @@ pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.
 
 ``` r
 
-pos::negbin_rr_n(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, pos = 0.8)
+pos::negbin_rr_n(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, pos = 0.8, direction = "less")
 #> [1] 290.0437
 ```
 

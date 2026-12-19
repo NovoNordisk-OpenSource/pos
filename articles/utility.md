@@ -11,7 +11,7 @@ sample size that maximizes the expected value. Here with a gain of 100
 
 # Scan sample sizes
 n1 = 10:1000
-pos_n1 = pos::normal_diff(effect = 0.3, effect_sd = 0.1, resid_sd = 1, n1 = n1)
+pos_n1 = pos::normal_diff(effect = 0.3, effect_sd = 0.1, resid_sd = 1, n1 = n1, direction = "greater")
 
 # Compute utility
 value = 100 * pos_n1 - 0.05 * 2 * n1

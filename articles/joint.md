@@ -31,7 +31,7 @@ identical designs:
 ``` r
 
 # Set up trials
-trial = list(fn = pos::normal_diff, effect = 0.3, effect_sd = 0.1, resid_sd = 1, n1 = 250)
+trial = list(fn = pos::normal_diff, effect = 0.3, effect_sd = 0.1, resid_sd = 1, n1 = 250, direction = "greater")
 studies = list(
   study_a = list(primary = trial),
   study_b = list(primary = trial)
@@ -42,7 +42,7 @@ pos::joint(studies, cor_study = 1)
 
 # Independent true effects (cor_study = 0): same as multiplying the PoS of each study
 pos::joint(studies, cor_study = 0)
-pos::normal_diff(effect = 0.3, effect_sd = 0.1, resid_sd = 1, n1 = 250)^2
+pos::normal_diff(effect = 0.3, effect_sd = 0.1, resid_sd = 1, n1 = 250, direction = "greater")^2
 #> [1] 0.7259756
 #> [1] 0.6784251
 #> [1] 0.6784251
@@ -53,9 +53,9 @@ estimate the same true effect: if it is large, both are likely to
 succeed. `cor_study` sets how much the true effect is shared across
 studies. `cor_study = 1` is a fully shared effect, while `cor_study = 0`
 gives independent effects, e.g. in different populations. It has no
-default, since it can change the joint PoS considerably. Read more about
-correlations here:
-[`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md).
+default, since it can change the joint PoS considerably. See
+[`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
+for more about choosing correlations.
 
 Let’s evaluate joint PoS for various `cor_study`:
 
@@ -99,9 +99,9 @@ we specify for that endpoint.
 # Specify endpoints
 studies = list(
   study_a = list(
-    cont  = list(fn = pos::normal_diff, effect = 0.3,      effect_sd = 0.10, resid_sd = 1, n1 = 300),
-    count = list(fn = pos::negbin_rr,   effect = log(0.8), effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5, n1 = 300),
-    bin   = list(fn = pos::binom_or,    effect = log(1.5), effect_sd = 0.20, prob2 = 0.3, n1 = 300)
+    cont  = list(fn = pos::normal_diff, effect = 0.3,      effect_sd = 0.10, resid_sd = 1, n1 = 300, direction = "greater"),
+    count = list(fn = pos::negbin_rr,   effect = log(0.8), effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5, n1 = 300, direction = "less"),
+    bin   = list(fn = pos::binom_or,    effect = log(1.5), effect_sd = 0.20, prob2 = 0.3, n1 = 300, direction = "greater")
   )
 )
 
@@ -146,11 +146,12 @@ higher than on control:
 ``` r
 
 studies = list(study_a = list(
-  efficacy = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.10, resid_sd = 1, n1 = 300),
+  efficacy = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.10, resid_sd = 1, n1 = 300, direction = "greater"),
   safety   = list(fn = pos::negbin_rr, effect = log(1.1), effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5, n1 = 300,
+                  direction = "less",
                   null_value = log(1.3))
 ))
-pos::joint(studies, cor_effect = 0)  # Efficacy and safety effects assumed unrelated
+pos::joint(studies, cor_estimate = 0, cor_effect = 0)  # Efficacy and safety assumed unrelated
 #> [1] 0.4512367
 ```
 
@@ -167,12 +168,12 @@ criteria, and `cor_study` applies to endpoints that are shared
 # Specify studies and endpoints
 studies = list(
   study_a = list(
-    primary   = list(fn = pos::normal_diff, effect = 0.4,      effect_sd = 0.10, resid_sd = 1,   n1 = 200, crit_value = 0.2),
-    responder = list(fn = pos::binom_or,    effect = log(1.8), effect_sd = 0.20, prob2 = 0.2, n1 = 200)
+    primary   = list(fn = pos::normal_diff, effect = 0.4,      effect_sd = 0.10, resid_sd = 1,   n1 = 200, direction = "greater", crit_value = 0.2),
+    responder = list(fn = pos::binom_or,    effect = log(1.8), effect_sd = 0.20, prob2 = 0.2, n1 = 200, direction = "greater")
   ),
   study_b = list(
-    primary = list(fn = pos::normal_diff, effect = 0.4,      effect_sd = 0.10, resid_sd = 1,   n1 = 150),
-    count   = list(fn = pos::negbin_rr,   effect = log(0.8), effect_sd = 0.15, mean2 = 1.0, dispersion = 0.4, n1 = 150)
+    primary = list(fn = pos::normal_diff, effect = 0.4,      effect_sd = 0.10, resid_sd = 1,   n1 = 150, direction = "greater"),
+    count   = list(fn = pos::negbin_rr,   effect = log(0.8), effect_sd = 0.15, mean2 = 1.0, dispersion = 0.4, n1 = 150, direction = "less")
   )
 )
 
@@ -195,7 +196,7 @@ fails:
 
 ``` r
 
-trial = list(fn = pos::normal_diff, effect = 0.25, effect_sd = 0.1, resid_sd = 1, n1 = 250)
+trial = list(fn = pos::normal_diff, effect = 0.25, effect_sd = 0.1, resid_sd = 1, n1 = 250, direction = "greater")
 succeed = list(primary = trial)
 fail = list(primary = c(trial, invert = TRUE))
 
@@ -226,8 +227,8 @@ priors](https://novonordisk-opensource.github.io/pos/articles/simulation.md)):
 library(distributional)
 studies_sim = list(
   study_a = list(
-    cont = list(fn = pos::normal_diff, effect = dist_normal(0.4, 0.1),      resid_sd = 1,               n1 = 300),
-    bin  = list(fn = pos::binom_or,    effect = dist_normal(log(1.6), 0.2), prob2 = dist_beta(30, 70), n1 = 300)
+    cont = list(fn = pos::normal_diff, effect = dist_normal(0.4, 0.1),      resid_sd = 1,               n1 = 300, direction = "greater"),
+    bin  = list(fn = pos::binom_or,    effect = dist_normal(log(1.6), 0.2), prob2 = dist_beta(30, 70), n1 = 300, direction = "greater")
   )
 )
 pos::joint_sim(studies_sim, cor_estimate = 0.4, cor_effect = 0.8)

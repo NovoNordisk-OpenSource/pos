@@ -26,9 +26,9 @@ simulation reproduces the closed-form solution up to Monte Carlo error:
 ``` r
 
 library(distributional)
-pos::normal_diff_sim(effect = dist_normal(2, 1), resid_sd = 3, n1 = 100)
+pos::normal_diff_sim(effect = dist_normal(2, 1), resid_sd = 3, n1 = 100, direction = "greater")
 #> [1] 0.8571598
-pos::normal_diff(effect = 2, effect_sd = 1, resid_sd = 3, n1 = 100)
+pos::normal_diff(effect = 2, effect_sd = 1, resid_sd = 3, n1 = 100, direction = "greater")
 #> [1] 0.8589587
 ```
 
@@ -41,19 +41,20 @@ are rare:
 
 ``` r
 
-pos::binom_or_sim(effect = dist_normal(log(2), 0.8), prob2 = 0.05, n1 = 200)
+pos::binom_or_sim(effect = dist_normal(log(2), 0.8), prob2 = 0.05, n1 = 200, direction = "greater")
 #> [1] 0.4642918
-pos::binom_or(effect = log(2), effect_sd = 0.8, prob2 = 0.05, n1 = 200)
+pos::binom_or(effect = log(2), effect_sd = 0.8, prob2 = 0.05, n1 = 200, direction = "greater")
 #> [1] 0.4560864
 ```
 
 ## Uncertainty on everything
 
 Any parameter can take a
-[`{distributional}`](https://pkg.mitchelloharawild.com/distributional/)
+[`distributional`](https://pkg.mitchelloharawild.com/distributional/)
 object, including the sample size and success criteria. Below, the
-residual SD is uncertain, recruitment may fall short, and we are unsure
-whether the non-inferiority margin will be 0.2 or 0.3:
+residual SD is uncertain, recruitment may fall short, and the
+non-inferiority margin is not yet settled, somewhere between 0.2 and
+0.3:
 
 ``` r
 
@@ -61,6 +62,7 @@ pos::normal_diff_sim(
   effect = dist_normal(0, 0.1),
   resid_sd = dist_lognormal(log(1), 0.15),
   n1 = dist_uniform(250, 300),
+  direction = "greater",
   null_value = dist_uniform(-0.3, -0.2)
 )
 #> [1] 0.7259566
@@ -71,7 +73,7 @@ truncate the effect prior at zero:
 
 ``` r
 
-pos::normal_diff_sim(effect = dist_truncated(dist_normal(0.2, 0.2), lower = 0), resid_sd = 1, n1 = 150)
+pos::normal_diff_sim(effect = dist_truncated(dist_normal(0.2, 0.2), lower = 0), resid_sd = 1, n1 = 150, direction = "greater")
 #> [1] 0.5420102
 ```
 
@@ -90,17 +92,17 @@ effect_prior = RBesT::mixnorm(
   rob = c(0.2, 0, 1),      # Vague component
   sigma = 1
 )
-pos::normal_diff_sim(effect = effect_prior, resid_sd = 1, n1 = 200)
+pos::normal_diff_sim(effect = effect_prior, resid_sd = 1, n1 = 200, direction = "greater")
 #> [1] 0.698313
 ```
 
 ## Meta-analysis with `bayesmeta`
 
-A [`{bayesmeta}`](https://cran.r-project.org/package=bayesmeta) fit can
-be passed as `effect`. The true effect in the new study is then drawn
-from the posterior predictive distribution, including uncertainty in
-both the overall effect and the between-study heterogeneity. Here, three
-earlier studies of a log rate ratio:
+A [`bayesmeta`](https://cran.r-project.org/package=bayesmeta) fit can be
+passed as `effect`. The true effect in the new study is then drawn from
+the posterior predictive distribution, including uncertainty in both the
+overall effect and the between-study heterogeneity. Here, three earlier
+studies of a log rate ratio:
 
 ``` r
 
@@ -109,7 +111,7 @@ fit = bayesmeta::bayesmeta(
   sigma = c(0.16, 0.19, 0.21),
   tau.prior = function(tau) bayesmeta::dhalfnormal(tau, scale = 0.25)
 )
-pos::negbin_rr_sim(effect = fit, mean2 = 1.2, dispersion = 0.5, n1 = 150)
+pos::negbin_rr_sim(effect = fit, mean2 = 1.2, dispersion = 0.5, n1 = 150, direction = "less")
 #> [1] 0.6211993
 ```
 
@@ -125,37 +127,43 @@ draws = pos::normal_diff_sim(
   effect = dist_normal(0.3, 0.2),
   resid_sd = dist_lognormal(log(1), 0.2),
   n1 = 200,
+  direction = "greater",
   output = "draws"
 )
 head(draws)
-#>        effect  resid_sd  n1 null_value alpha crit_value  n2     power
-#> 1 0.115335864 0.7705730 200          0 0.025          0 200 0.3216072
-#> 2 0.007013131 0.8461177 200          0 0.025          0 200 0.0302537
-#> 3 0.196117502 1.0951275 200          0 0.025          0 200 0.4328413
-#> 4 0.412771608 0.7845653 200          0 0.025          0 200 0.9995186
-#> 5 0.329255044 0.9109483 200          0 0.025          0 200 0.9509826
-#> 6 0.784638735 1.5309601 200          0 0.025          0 200 0.9992251
-#>           se threshold   estimate success
-#> 1 0.07705730 0.1510295 0.05704170   FALSE
-#> 2 0.08461177 0.1658360 0.08383806   FALSE
-#> 3 0.10951275 0.2146410 0.17121789   FALSE
-#> 4 0.07845653 0.1537720 0.46187965    TRUE
-#> 5 0.09109483 0.1785426 0.35650989    TRUE
-#> 6 0.15309601 0.3000627 0.82633988    TRUE
+#>        effect  resid_sd  n1  n2 alpha null_value         se crit_alpha
+#> 1 0.115335864 0.7705730 200 200 0.025          0 0.07705730  0.1510295
+#> 2 0.007013131 0.8461177 200 200 0.025          0 0.08461177  0.1658360
+#> 3 0.196117502 1.0951275 200 200 0.025          0 0.10951275  0.2146410
+#> 4 0.412771608 0.7845653 200 200 0.025          0 0.07845653  0.1537720
+#> 5 0.329255044 0.9109483 200 200 0.025          0 0.09109483  0.1785426
+#> 6 0.784638735 1.5309601 200 200 0.025          0 0.15309601  0.3000627
+#>   crit_value threshold     power   estimate success
+#> 1          0 0.1510295 0.3216072 0.05704170   FALSE
+#> 2          0 0.1658360 0.0302537 0.08383806   FALSE
+#> 3          0 0.2146410 0.4328413 0.17121789   FALSE
+#> 4          0 0.1537720 0.9995186 0.46187965    TRUE
+#> 5          0 0.1785426 0.9509826 0.35650989    TRUE
+#> 6          0 0.3000627 0.9992251 0.82633988    TRUE
 ```
 
-The first columns are the drawn parameters. Then:
+The columns follow the computation:
 
+- The drawn parameters, in argument order.
+- `se`: the standard error (SE) of the estimate given the drawn values.
+- `crit_alpha` (significance criterion), `crit_value` (relevance
+  criterion), and `threshold` (success criterion - the strictest of the
+  two).
 - `power`: power given the drawn values, i.e., the probability that the
   estimate meets all criteria.
-- `se`: the standard error (SE) of the estimate given the drawn values.
-- `threshold`: the success threshold, i.e., success if the estimate
-  exceeds it (for `direction = "greater"`).
 - `estimate`: one simulated observed effect estimate,
   `effect + se * rnorm(1)`.
 - `success`: whether `estimate` is on the success side of `threshold`,
   as in
   [`joint_sim()`](https://novonordisk-opensource.github.io/pos/reference/joint.md).
+
+For example, `mean(draws$threshold == draws$crit_value)` is the share of
+draws in which the relevance criterion is the stricter one.
 
 The mean of `power` is the PoS, and its Monte Carlo error is small. The
 mean of `success` is also the PoS, but with more Monte Carlo error:
@@ -205,8 +213,8 @@ PoS typically focuses just on the **outcome** meeting success criteria.
 This ignores the **true value** and thus also ignores the possibility of
 false positives. Because positive effects are usually expected and
 `alpha` is usually strict, the probability of a false positive is
-usually low. But when a zero effect is plausible and the effect
-relevance criterion dominates, it is worth assessing.
+usually low. But when a zero effect is plausible and the relevance
+criterion dominates, it is worth assessing.
 
 Say 25% of the candidate treatments in this field have effects around
 zero and the other 75% work with an effect around 0.2. Then the effect
@@ -218,6 +226,7 @@ draws = pos::normal_diff_sim(
   effect = dist_mixture(dist_normal(0.0, 0.1), dist_normal(0.2, 0.1), weights = c(0.25, 0.75)),
   resid_sd = 1,
   n1 = 200,
+  direction = "greater",
   alpha = 1,  # No statistical significance criterion; only crit_value = 0
   output = "draws"
 )

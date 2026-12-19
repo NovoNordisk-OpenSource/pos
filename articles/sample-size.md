@@ -9,7 +9,7 @@ Round up.
 
 ``` r
 
-pos::normal_diff_n(effect = 0.3, effect_sd = 0.1, resid_sd = 1, pos = 0.8)
+pos::normal_diff_n(effect = 0.3, effect_sd = 0.1, resid_sd = 1, pos = 0.8, direction = "greater")
 #> [1] 225.8621
 ```
 
@@ -21,11 +21,11 @@ ratio during the search, or a constant to fix group 2:
 ``` r
 
 # 2:1 allocation
-pos::normal_diff_n(effect = 0.3, effect_sd = 0.1, resid_sd = 1, pos = 0.8, n2 = \(n1) n1 / 2)
+pos::normal_diff_n(effect = 0.3, effect_sd = 0.1, resid_sd = 1, pos = 0.8, n2 = \(n1) n1 / 2, direction = "greater")
 #> [1] 338.7932
 
 # One-sample
-pos::normal_diff_n(effect = 0.3, effect_sd = 0.1, resid_sd = 1, pos = 0.8, n2 = Inf)
+pos::normal_diff_n(effect = 0.3, effect_sd = 0.1, resid_sd = 1, pos = 0.8, n2 = Inf, direction = "greater")
 #> [1] 112.9311
 ```
 
@@ -37,14 +37,14 @@ requires more participants:
 
 ``` r
 
-n_power = pos::normal_diff_n(effect = 0.3, effect_sd = 0, resid_sd = 1, pos = 0.8)
-n_pos = pos::normal_diff_n(effect = 0.3, effect_sd = 0.1, resid_sd = 1, pos = 0.8)
+n_power = pos::normal_diff_n(effect = 0.3, effect_sd = 0, resid_sd = 1, pos = 0.8, direction = "greater")
+n_pos = pos::normal_diff_n(effect = 0.3, effect_sd = 0.1, resid_sd = 1, pos = 0.8, direction = "greater")
 c(n_power = n_power, n_pos = n_pos)
 #>  n_power    n_pos 
 #> 174.4195 225.8621
 
 # PoS of the design sized for power
-pos::normal_diff(effect = 0.3, effect_sd = 0.1, resid_sd = 1, n1 = n_power)
+pos::normal_diff(effect = 0.3, effect_sd = 0.1, resid_sd = 1, n1 = n_power, direction = "greater")
 #> [1] 0.7307588
 ```
 
@@ -53,13 +53,14 @@ pos::normal_diff(effect = 0.3, effect_sd = 0.1, resid_sd = 1, n1 = n_power)
 With uncertainty about the effect, there is always some probability that
 the true effect is null or harmful. No sample size can overcome that, so
 PoS has a ceiling. For significance-only success, it is the prior
-probability of benefit:
+probability that the true effect is on the success side of `null_value`,
+i.e., the probability of benefit in a superiority test:
 
 ``` r
 
 pnorm(0.3 / 0.3)  # P(true effect > 0) with effect = 0.3, effect_sd = 0.3
 #> [1] 0.8413447
-pos::normal_diff(effect = 0.3, effect_sd = 0.3, resid_sd = 1, n1 = c(100, 1000, 10000, 1e6))
+pos::normal_diff(effect = 0.3, effect_sd = 0.3, resid_sd = 1, n1 = c(100, 1000, 10000, 1e6), direction = "greater")
 #> [1] 0.5274266 0.7580644 0.8176907 0.8390961
 ```
 
@@ -69,11 +70,11 @@ off below the ceiling:
 ``` r
 
 n1 = 10^seq(1, 5, length.out = 200)
-plot(n1, pos::normal_diff(effect = 0.3, effect_sd = 0.3, resid_sd = 1, n1 = n1),
+plot(n1, pos::normal_diff(effect = 0.3, effect_sd = 0.3, resid_sd = 1, n1 = n1, direction = "greater"),
      type = "l", log = "x", xaxt = "n", ylim = c(0, 1),
      xlab = "Participants per arm (log scale)", ylab = "PoS")
 axis(1, at = 10^(1:5), labels = format(10^(1:5), big.mark = ",", scientific = FALSE, trim = TRUE))
-lines(n1, pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 1, n1 = n1), lty = 2)
+lines(n1, pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 1, n1 = n1, direction = "greater"), lty = 2)
 abline(h = pnorm(0.3 / 0.3), lty = 3, col = "grey40")
 legend("bottomright", c("Classical power (effect_sd = 0)", "PoS (effect_sd = 0.3)", "PoS ceiling"),
        lty = c(2, 1, 3), col = c("black", "black", "grey40"))
@@ -86,7 +87,7 @@ achievable:
 
 ``` r
 
-pos::normal_diff_n(effect = 0.3, effect_sd = 0.3, resid_sd = 1, pos = 0.9)
+pos::normal_diff_n(effect = 0.3, effect_sd = 0.3, resid_sd = 1, pos = 0.9, direction = "greater")
 #> Error:
 #> ! `pos` exceeds the maximum achievable PoS (0.839).
 ```
@@ -103,7 +104,7 @@ across plausible scenarios is a good habit:
 
 scenarios = expand.grid(effect = c(0.2, 0.3, 0.4), effect_sd = c(0, 0.05, 0.1))
 scenarios$n1 = mapply(
-  \(effect, effect_sd) pos::normal_diff_n(effect = effect, effect_sd = effect_sd, resid_sd = 1, pos = 0.8),
+  \(effect, effect_sd) pos::normal_diff_n(effect = effect, effect_sd = effect_sd, resid_sd = 1, pos = 0.8, direction = "greater"),
   scenarios$effect, scenarios$effect_sd
 )
 scenarios$n1 = ceiling(scenarios$n1)
@@ -136,7 +137,7 @@ the curve smooth:
 library(distributional)
 pos_sim = function(n1) {
   set.seed(1)
-  pos::binom_or_sim(effect = dist_normal(log(1.8), 0.2), prob2 = dist_beta(30, 70), n1 = n1, ndraws = 2e4)
+  pos::binom_or_sim(effect = dist_normal(log(1.8), 0.2), prob2 = dist_beta(30, 70), n1 = n1, direction = "greater", ndraws = 2e4)
 }
 n1 = seq(100, 400, by = 10)
 pos_n1 = sapply(n1, pos_sim)
@@ -161,8 +162,8 @@ are correlated (`cor_study = 0.7`) but not identical:
 
 joint_pos = function(n_a, n_b) {
   studies = list(
-    study_a = list(primary = list(fn = pos::normal_diff, effect = 0.35, effect_sd = 0.1, resid_sd = 1,   n1 = n_a)),
-    study_b = list(primary = list(fn = pos::normal_diff, effect = 0.3,  effect_sd = 0.1, resid_sd = 1.5, n1 = n_b))
+    study_a = list(primary = list(fn = pos::normal_diff, effect = 0.35, effect_sd = 0.1, resid_sd = 1,   n1 = n_a, direction = "greater")),
+    study_b = list(primary = list(fn = pos::normal_diff, effect = 0.3,  effect_sd = 0.1, resid_sd = 1.5, n1 = n_b, direction = "greater"))
   )
   pos::joint(studies, cor_study = 0.7)
 }

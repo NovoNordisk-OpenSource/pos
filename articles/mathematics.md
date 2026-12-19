@@ -108,26 +108,26 @@ deviation (SD) of \hat\theta, so that \text{PoS} = \Phi\left((c -
 popularized in O’Hagan et al. (2005).
 
 In {pos}, following Roychoudhury et al. (2018), the success threshold is
-set by the strictest of the criteria implied by the relevance criterion
-and the critical value of the significance test. For the success sense
-we derived above, with a relevance criterion \delta\_\text{rel}, a
-one-sided significance level \alpha, and a null value of \delta_0, this
+the strictest of two criteria: the significance criterion c\_\alpha,
+i.e., the critical value of the significance test, and the relevance
+criterion c\_\text{value}. For the success sense we derived above, with
+a one-sided significance level \alpha and a null value of \delta_0, this
 gives
 
-c = \min\left(\delta_0 - z\_{1-\alpha}\\\sigma\_{\hat{\theta}\\
-\|\\\theta}\\(\delta),\\ \delta\_\text{rel}\right),
+c\_\alpha = \delta_0 - z\_{1-\alpha}\\\sigma\_{\hat{\theta}\\
+\|\\\theta}\\(\delta) \qquad \text{and} \qquad c =
+\min\left(c\_\alpha,\\ c\_\text{value}\right),
 
-where \Phi\left(z\_{1-\alpha}\right) = 1 - \alpha. The expression for
-the opposite success sense is very similar: exchange \min
-\leftrightarrow \max, and switch the sign of the second term in the
-first argument.
+where \Phi\left(z\_{1-\alpha}\right) = 1 - \alpha. The expressions for
+the opposite success sense are very similar: exchange \min
+\leftrightarrow \max, and switch the sign of the second term in
+c\_\alpha.
 
-In stating the above significance criterion, that is the first argument
-to the \min(\cdot,\\ \cdot), we have glossed over one subtlety that it
-is worth discussing in more detail. In practice, we will have an
-estimator not just for the effect, but also for its standard error. More
-formally, to perform a significance test on a realized study, we
-consider the Wald test statistic
+In stating the above significance criterion c\_\alpha, we have glossed
+over one subtlety that it is worth discussing in more detail. In
+practice, we will have an estimator not just for the effect, but also
+for its standard error. More formally, to perform a significance test on
+a realized study, we consider the Wald test statistic
 
 \hat z\_\text{study} = \frac{\hat\theta -
 \delta_0}{\sigma\_{\hat\theta\\\|\\\theta}(\hat\theta)},
@@ -462,7 +462,7 @@ time is the rate difference, namely
 
 \text{RD} = \mu_1 - \mu_2.
 
-This has the same function form as the [binomial risk
+This has the same functional form as the [binomial risk
 difference](#binomial_risk_difference), and hence the Jacobians will
 also have the same functional form as for that. Using those, we find
 that the joint Fisher information for (\text{RD},\\ \mu_2) is
@@ -543,7 +543,7 @@ The effect measure is simply the untransformed mean difference:
 
 \text{MD} = \mu_1 - \mu_2.
 
-This has the same function form as the [binomial risk
+This has the same functional form as the [binomial risk
 difference](#binomial_risk_difference), and hence the Jacobians will
 also have the same functional form as for that. Using those, we find
 that the joint Fisher information for (\text{MD},\\ \mu_2) is

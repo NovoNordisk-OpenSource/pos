@@ -19,39 +19,45 @@ checks = tibble::tribble(
   ~test, ~compared_to, ~pos, ~other,
 
   "Mean difference (z-test)", "pwr::pwr.t.test()",
-  pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 0.9, n1 = 100, alpha = 0.05),
+  pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 0.9, n1 = 100, direction = "greater", alpha = 0.05),
   pwr::pwr.t.test(d = 0.3 / 0.9, n = 100, alternative = "greater")$power,
 
   "Mean difference, one-sample (z-test)", "stats::power.t.test()",
-  pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 0.9, n1 = 60, n2 = Inf, alpha = 0.05),
+  pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 0.9, n1 = 60, n2 = Inf, direction = "greater", alpha = 0.05),
   power.t.test(delta = 0.3, sd = 0.9, n = 60, type = "one.sample", alternative = "one.sided")$power,
 
   "Mean difference, PoS", "RBesT::pos1S()",
-  pos::normal_diff(effect = 0.8, effect_sd = 0.3, resid_sd = 2, n1 = 100, alpha = 0.025),
+  pos::normal_diff(effect = 0.8, effect_sd = 0.3, resid_sd = 2, n1 = 100, direction = "greater", alpha = 0.025),
   RBesT::pos1S(flat, n = 100, decision = RBesT::decision1S(0.975, 0, lower.tail = FALSE), sigma = 2 * sqrt(2))(
     RBesT::mixnorm(c(1, 0.8, 0.3), sigma = 2 * sqrt(2))),
 
+  "Mean difference, PoS, dual criterion", "RBesT::pos2S()",
+  pos::normal_diff(effect = 0.5, effect_sd = 0.2, resid_sd = 1, n1 = 60, n2 = 40, direction = "greater", alpha = 0.025, crit_value = 0.3),
+  RBesT::pos2S(RBesT::mixnorm(c(1, 0, 1e3), sigma = 1), RBesT::mixnorm(c(1, 0, 1e3), sigma = 1), 60, 40,
+               RBesT::decision2S(c(0.975, 0.5), c(0, 0.3), lower.tail = FALSE), sigma1 = 1, sigma2 = 1)(
+    RBesT::mixnorm(c(1, 0.5, 0.2), sigma = 1), RBesT::mixnorm(c(1, 0, 1e-6), sigma = 1)),
+
   "Log odds ratio", "pwrss::power.z.logistic()",
-  pos::binom_or(effect = log(1.5), effect_sd = 0, prob2 = 0.3, n1 = 300, alpha = 0.05),
+  pos::binom_or(effect = log(1.5), effect_sd = 0, prob2 = 0.3, n1 = 300, direction = "greater", alpha = 0.05),
   pwrss::power.z.logistic(base.prob = 0.3, odds.ratio = 1.5, n = 600, alpha = 0.05,
                           alternative = "one.sided", distribution = "bernoulli", verbose = 0)$power,
 
   "Risk difference (unpooled)", "pwrss::power.z.twoprops()",
-  pos::binom_rd(effect = 0.1, effect_sd = 0, prob2 = 0.3, n1 = 300, alpha = 0.05),
+  pos::binom_rd(effect = 0.1, effect_sd = 0, prob2 = 0.3, n1 = 300, direction = "greater", alpha = 0.05),
   pwrss::power.z.twoprops(prob1 = 0.4, prob2 = 0.3, n2 = 300, alpha = 0.05,
                           alternative = "one.sided", std.error = "unpooled", verbose = FALSE)$power,
 
   "Negative binomial log rate ratio", "PASSED::power_NegativeBinomial()",
-  pos::negbin_rr(effect = log(1.9 / 2.5), effect_sd = 0, mean2 = 2.5, dispersion = 1 / 3, n1 = 100, alpha = 0.05),
+  pos::negbin_rr(effect = log(1.9 / 2.5), effect_sd = 0, mean2 = 2.5, dispersion = 1 / 3, n1 = 100, direction = "less", alpha = 0.05),
   PASSED::power_NegativeBinomial(mu1 = 1.9, mu2 = 2.5, theta = 3, n1 = 100, n2 = 100,
                                  alternative = "one.sided", approach = 2)$power,
 
   "Poisson log rate ratio", "PASSED::power_Poisson()",
-  pos::poisson_rr(effect = log(1.9 / 2.5), effect_sd = 0, mean2 = 2.5, n1 = 100, alpha = 0.05),
+  pos::poisson_rr(effect = log(1.9 / 2.5), effect_sd = 0, mean2 = 2.5, n1 = 100, direction = "less", alpha = 0.05),
   PASSED::power_Poisson(lambda1 = 1.9, lambda2 = 2.5, n1 = 100, n2 = 100, alternative = "one.sided")$power,
 
   "Log hazard ratio (Schoenfeld), 2:1", "rpact::getPowerSurvival()",
-  pos::surv_hr(effect = log(0.75), effect_sd = 0, events1 = 160, events2 = 80, alpha = 0.025),
+  pos::surv_hr(effect = log(0.75), effect_sd = 0, events1 = 160, events2 = 80, direction = "less", alpha = 0.025),
   rpact::getPowerSurvival(design, hazardRatio = 0.75, directionUpper = FALSE, allocationRatioPlanned = 2,
                           maxNumberOfEvents = 240, maxNumberOfSubjects = 1e5)$overallReject
 )
@@ -65,6 +71,7 @@ knitr::kable(checks, digits = 4, col.names = c("Test", "Compared to", "pos", "Ot
 | Mean difference (z-test) | pwr::pwr.t.test() | 0.7618 | 0.7593 | 0.0025 |
 | Mean difference, one-sample (z-test) | stats::power.t.test() | 0.8257 | 0.8179 | 0.0078 |
 | Mean difference, PoS | RBesT::pos1S() | 0.7243 | 0.7243 | 0.0001 |
+| Mean difference, PoS, dual criterion | RBesT::pos2S() | 0.6367 | 0.6367 | 0.0000 |
 | Log odds ratio | pwrss::power.z.logistic() | 0.7584 | 0.7597 | -0.0012 |
 | Risk difference (unpooled) | pwrss::power.z.twoprops() | 0.8257 | 0.8257 | 0.0000 |
 | Negative binomial log rate ratio | PASSED::power_NegativeBinomial() | 0.7018 | 0.7018 | 0.0000 |
@@ -125,18 +132,18 @@ f_power = function(hr, d, alpha = 0.025) {
 # Do comparison
 small = tibble::tribble(
   ~test, ~n, ~compared_to, ~pos, ~exact,
-  "Mean difference",       10, "t-test",                pos::normal_diff(effect = 0.9, effect_sd = 0, resid_sd = 1, n1 = 10), t_power(10),
-  "Mean difference",       20, "t-test",                pos::normal_diff(effect = 0.9, effect_sd = 0, resid_sd = 1, n1 = 20), t_power(20),
-  "Risk difference",       20, "Fisher's exact test",   pos::binom_rd(effect = 0.3, effect_sd = 0, prob2 = 0.2, n1 = 20), fisher_power(0.5, 0.2, 20),
-  "Risk difference",       40, "Fisher's exact test",   pos::binom_rd(effect = 0.3, effect_sd = 0, prob2 = 0.2, n1 = 40), fisher_power(0.5, 0.2, 40),
-  "Log risk ratio",        20, "Fisher's exact test",   pos::binom_rr(effect = log(2.5), effect_sd = 0, prob2 = 0.2, n1 = 20), fisher_power(0.5, 0.2, 20),
-  "Log risk ratio",        40, "Fisher's exact test",   pos::binom_rr(effect = log(2.5), effect_sd = 0, prob2 = 0.2, n1 = 40), fisher_power(0.5, 0.2, 40),
-  "Log odds ratio",        20, "Fisher's exact test",   pos::binom_or(effect = log(4), effect_sd = 0, prob2 = 0.2, n1 = 20), fisher_power(0.5, 0.2, 20),
-  "Log odds ratio",        40, "Fisher's exact test",   pos::binom_or(effect = log(4), effect_sd = 0, prob2 = 0.2, n1 = 40), fisher_power(0.5, 0.2, 40),
-  "Poisson log rate ratio", 10, "Exact conditional test", pos::poisson_rr(effect = log(0.5), effect_sd = 0, mean2 = 2, n1 = 10), poisson_power(1, 2, 10),
-  "Poisson log rate ratio", 20, "Exact conditional test", pos::poisson_rr(effect = log(0.5), effect_sd = 0, mean2 = 2, n1 = 20), poisson_power(1, 2, 20),
-  "Log hazard ratio",      10, "Exact F-test (exponential)", pos::surv_hr(effect = log(0.5), effect_sd = 0, events1 = 10), f_power(0.5, 10),
-  "Log hazard ratio",      20, "Exact F-test (exponential)", pos::surv_hr(effect = log(0.5), effect_sd = 0, events1 = 20), f_power(0.5, 20)
+  "Mean difference",       10, "t-test",                pos::normal_diff(effect = 0.9, effect_sd = 0, resid_sd = 1, n1 = 10, direction = "greater"), t_power(10),
+  "Mean difference",       20, "t-test",                pos::normal_diff(effect = 0.9, effect_sd = 0, resid_sd = 1, n1 = 20, direction = "greater"), t_power(20),
+  "Risk difference",       20, "Fisher's exact test",   pos::binom_rd(effect = 0.3, effect_sd = 0, prob2 = 0.2, n1 = 20, direction = "greater"), fisher_power(0.5, 0.2, 20),
+  "Risk difference",       40, "Fisher's exact test",   pos::binom_rd(effect = 0.3, effect_sd = 0, prob2 = 0.2, n1 = 40, direction = "greater"), fisher_power(0.5, 0.2, 40),
+  "Log risk ratio",        20, "Fisher's exact test",   pos::binom_rr(effect = log(2.5), effect_sd = 0, prob2 = 0.2, n1 = 20, direction = "greater"), fisher_power(0.5, 0.2, 20),
+  "Log risk ratio",        40, "Fisher's exact test",   pos::binom_rr(effect = log(2.5), effect_sd = 0, prob2 = 0.2, n1 = 40, direction = "greater"), fisher_power(0.5, 0.2, 40),
+  "Log odds ratio",        20, "Fisher's exact test",   pos::binom_or(effect = log(4), effect_sd = 0, prob2 = 0.2, n1 = 20, direction = "greater"), fisher_power(0.5, 0.2, 20),
+  "Log odds ratio",        40, "Fisher's exact test",   pos::binom_or(effect = log(4), effect_sd = 0, prob2 = 0.2, n1 = 40, direction = "greater"), fisher_power(0.5, 0.2, 40),
+  "Poisson log rate ratio", 10, "Exact conditional test", pos::poisson_rr(effect = log(0.5), effect_sd = 0, mean2 = 2, n1 = 10, direction = "less"), poisson_power(1, 2, 10),
+  "Poisson log rate ratio", 20, "Exact conditional test", pos::poisson_rr(effect = log(0.5), effect_sd = 0, mean2 = 2, n1 = 20, direction = "less"), poisson_power(1, 2, 20),
+  "Log hazard ratio",      10, "Exact F-test (exponential)", pos::surv_hr(effect = log(0.5), effect_sd = 0, events1 = 10, direction = "less"), f_power(0.5, 10),
+  "Log hazard ratio",      20, "Exact F-test (exponential)", pos::surv_hr(effect = log(0.5), effect_sd = 0, events1 = 20, direction = "less"), f_power(0.5, 20)
 )
 
 small$difference = small$pos - small$exact
@@ -189,8 +196,8 @@ priors](https://novonordisk-opensource.github.io/pos/articles/simulation.md).
 ``` r
 
 library(distributional)
-pos::surv_hr_sim(effect = dist_normal(log(0.7), 0.2), events1 = 150, ndraws = 1e6)
+pos::surv_hr_sim(effect = dist_normal(log(0.7), 0.2), events1 = 150, direction = "less", ndraws = 1e6)
 #> [1] 0.7133239
-pos::surv_hr(effect = log(0.7), effect_sd = 0.2, events1 = 150)
+pos::surv_hr(effect = log(0.7), effect_sd = 0.2, events1 = 150, direction = "less")
 #> [1] 0.7137814
 ```

@@ -37,6 +37,7 @@ devtools::test()
 
 # Run all examples
 rcmdcheck::rcmdcheck(args = c("--no-tests", "--no-vignettes", "--as-cran"), env = c("_R_CHECK_DONT_RUN_EXAMPLES_" = "true"), error_on = "error")
+# Or to check outputs/plots: devtools::run_examples(run_donttest = TRUE, run_dontrun = TRUE)
 
 # CHECK
 # Check without tests
@@ -49,12 +50,16 @@ lintr::lint_package()
 # Render README.Rmd
 rmarkdown::render("README.Rmd", output_format = "github_document")
 
+# Render site
+pkgdown::build_site(lazy = FALSE)
+
 # Build manual
 devtools::build_manual(path = "dev")
 ```
 
 ## Releasing to CRAN
 
-Checklist before releasing to CRAN: \* Run everything above \* Push to
-github and pass tests. \* win-builder \* Run `urlchecker::url_check()`
-\* Submit to CRAN
+Checklist before releasing to CRAN: \* Update DESCRIPTION, including
+version number \* Run everything above \* Push to github and pass tests.
+\* `devtools::check_win_devel()` and `devtools::check_win_release()` \*
+`urlchecker::url_check()` \* Submit to CRAN

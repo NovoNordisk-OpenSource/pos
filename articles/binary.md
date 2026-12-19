@@ -9,9 +9,9 @@ converted) can be compared on three scales, each with its own function:
 | [`pos::binom_rr()`](https://novonordisk-opensource.github.io/pos/reference/binom_rr.md) | log risk ratio | Log-binomial or modified Poisson regression |
 | [`pos::binom_rd()`](https://novonordisk-opensource.github.io/pos/reference/binom_rd.md) | risk difference, `prob1 - prob2` | Unpooled two-proportion z-test |
 
-All take the event probability in group 2, `prob2`, and default to
-`direction = "greater"` (more events is better). In the examples below,
-group 1 is the treatment group and group 2 is the control group.
+All take the event probability in group 2, `prob2`. The examples below
+use `direction = "greater"` (more events is better), with group 1 as the
+treatment group and group 2 as the control group.
 
 ## Same truth, three tests
 
@@ -25,9 +25,9 @@ prob2 = 0.30
 odds = function(p) p / (1 - p)
 
 c(
-  or = pos::binom_or(effect = log(odds(prob1) / odds(prob2)), effect_sd = 0, prob2 = prob2, n1 = 150),
-  rr = pos::binom_rr(effect = log(prob1 / prob2), effect_sd = 0, prob2 = prob2, n1 = 150),
-  rd = pos::binom_rd(effect = prob1 - prob2, effect_sd = 0, prob2 = prob2, n1 = 150)
+  or = pos::binom_or(effect = log(odds(prob1) / odds(prob2)), effect_sd = 0, prob2 = prob2, n1 = 150, direction = "greater"),
+  rr = pos::binom_rr(effect = log(prob1 / prob2), effect_sd = 0, prob2 = prob2, n1 = 150, direction = "greater"),
+  rd = pos::binom_rd(effect = prob1 - prob2, effect_sd = 0, prob2 = prob2, n1 = 150, direction = "greater")
 )
 #>        or        rr        rd 
 #> 0.7609494 0.7497201 0.7752079
@@ -48,7 +48,7 @@ regression. Say it found a log odds ratio of `log(1.9)` with an SE of
 
 ``` r
 
-pos::binom_or(effect = log(1.9), effect_sd = 0.25, prob2 = 0.3, n1 = 150, plot = TRUE)
+pos::binom_or(effect = log(1.9), effect_sd = 0.25, prob2 = 0.3, n1 = 150, direction = "greater", plot = TRUE)
 #> [1] 0.6842937
 ```
 
@@ -69,7 +69,8 @@ library(distributional)
 pos::binom_or_sim(
   effect = dist_normal(log(1.9), 0.25),
   prob2 = dist_beta(30, 70),
-  n1 = 150
+  n1 = 150,
+  direction = "greater"
 )
 #> [1] 0.6776094
 ```
@@ -92,7 +93,8 @@ arm for 80% PoS?
 pos::binom_rr_n(
   effect = log(1.2), effect_sd = 0.05,  # RR 1.2, roughly 1.1 to 1.3
   prob2 = 0.04,
-  pos = 0.8
+  pos = 0.8,
+  direction = "greater"
 )
 #> [1] 12334.63
 ```
@@ -108,7 +110,7 @@ percentage points worse, set `null_value = -0.10`:
 
 ``` r
 
-pos::binom_rd(effect = 0, effect_sd = 0.03, prob2 = 0.85, n1 = 200, null_value = -0.10, plot = TRUE)
+pos::binom_rd(effect = 0, effect_sd = 0.03, prob2 = 0.85, n1 = 200, direction = "greater", null_value = -0.10, plot = TRUE)
 #> [1] 0.7400811
 ```
 
@@ -127,7 +129,7 @@ group 1’s difference from it (here on the log-odds scale):
 
 ``` r
 
-pos::binom_or(effect = log(1.9), effect_sd = 0.25, prob2 = 0.3, n1 = 80, n2 = Inf)
+pos::binom_or(effect = log(1.9), effect_sd = 0.25, prob2 = 0.3, n1 = 80, n2 = Inf, direction = "greater")
 #> [1] 0.7253099
 ```
 
@@ -140,15 +142,15 @@ between scales:
 ``` r
 
 # log(odds ratio)
-pos::binom_or_n(effect = log(1.9), effect_sd = 0.25, prob2 = 0.3, pos = 0.8)
+pos::binom_or_n(effect = log(1.9), effect_sd = 0.25, prob2 = 0.3, pos = 0.8, direction = "greater")
 #> [1] 238.5851
 
 # log(risk ratio)
-pos::binom_rr_n(effect = log(1.5), effect_sd = 0.14, prob2 = 0.3, pos = 0.8)
+pos::binom_rr_n(effect = log(1.5), effect_sd = 0.14, prob2 = 0.3, pos = 0.8, direction = "greater")
 #> [1] 223.9725
 
 # Risk difference
-pos::binom_rd_n(effect = 0.15, effect_sd = 0.06, prob2 = 0.3, pos = 0.8)
+pos::binom_rd_n(effect = 0.15, effect_sd = 0.06, prob2 = 0.3, pos = 0.8, direction = "greater")
 #> [1] 231.4049
 ```
 

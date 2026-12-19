@@ -112,17 +112,17 @@ arm will be significant?</p>
 <span>  effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>,  <span class="co"># Normal(2, 1) prior on the true mean difference</span></span>
 <span>  resid_sd <span class="op">=</span> <span class="fl">3</span>,               <span class="co"># Residual SD</span></span>
 <span>  n1 <span class="op">=</span> <span class="fl">100</span>,                   <span class="co"># n2 = n1 by default</span></span>
+<span>  direction <span class="op">=</span> <span class="st">"greater"</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8589587</span></span></code></pre></div>
 <p><img src="continuous_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="" width="840"></p>
-<p>The default success criterion is one-sided significance at
-<code>alpha = 0.025</code> in the <code>"greater"</code> direction.
-Ignoring the uncertainty about the true effect
-(<code>effect_sd = 0</code>) gives classical power, which is
-considerably more optimistic:</p>
+<p>Success is one-sided significance at <code>alpha = 0.025</code> (the
+default) in the <code>"greater"</code> direction. Ignoring the
+uncertainty about the true effect (<code>effect_sd = 0</code>) gives
+classical power, which is considerably more optimistic:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">0</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, n1 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">0</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.9970571</span></span></code></pre></div>
 <p>See <a href="success.html">Defining success</a> for non-inferiority,
 relevance criteria, and other criteria.</p>
@@ -136,7 +136,7 @@ to the endpoint reduces the residual SD to
 correlations:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rho</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span>, <span class="fl">0.7</span><span class="op">)</span></span>
-<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>, resid_sd <span class="op">=</span> <span class="fl">3</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">rho</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, n1 <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>, resid_sd <span class="op">=</span> <span class="fl">3</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">rho</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8589587 0.8683482 0.8851902 0.9108078</span></span></code></pre></div>
 <p>The gains are modest because PoS can never exceed the prior
 probability that the true effect is beneficial, here
@@ -161,7 +161,7 @@ has no sampling error, so it acts as a known point value.
 <code>effect</code> is then group 1’s difference from that value, tested
 against <code>null_value</code>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, n1 <span class="op">=</span> <span class="fl">50</span>, n2 <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, n1 <span class="op">=</span> <span class="fl">50</span>, n2 <span class="op">=</span> <span class="cn">Inf</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8589587</span></span></code></pre></div>
 <p><code>resid_sd</code> is the residual SD, so it is the SD of the
 within-participant differences in a paired design (e.g. before/after
@@ -195,7 +195,8 @@ anywhere between 80 and 120 per arm:</p>
 <span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_sim</a></span><span class="op">(</span></span>
 <span>  effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  resid_sd <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_lognormal.html" class="external-link">dist_lognormal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span>, <span class="fl">0.2</span><span class="op">)</span>,</span>
-<span>  n1 <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_uniform.html" class="external-link">dist_uniform</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">120</span><span class="op">)</span></span>
+<span>  n1 <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_uniform.html" class="external-link">dist_uniform</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">120</span><span class="op">)</span>,</span>
+<span>  direction <span class="op">=</span> <span class="st">"greater"</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8483539</span></span></code></pre></div>
 <p>Read more in <a href="simulation.html">Simulation and priors</a>.</p>
@@ -207,9 +208,9 @@ anywhere between 80 and 120 per arm:</p>
 achieves a target PoS. Below for equal and 2:1 allocation
 (<code>n2 = n1/2</code>):</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_n</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, pos <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_n</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, pos <span class="op">=</span> <span class="fl">0.8</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 63.19588</span></span>
-<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_n</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, pos <span class="op">=</span> <span class="fl">0.8</span>, n2 <span class="op">=</span> \<span class="op">(</span><span class="va">n1</span><span class="op">)</span> <span class="va">n1</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_n</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">2</span>, effect_sd <span class="op">=</span> <span class="fl">1</span>, resid_sd <span class="op">=</span> <span class="fl">3</span>, pos <span class="op">=</span> <span class="fl">0.8</span>, n2 <span class="op">=</span> \<span class="op">(</span><span class="va">n1</span><span class="op">)</span> <span class="va">n1</span> <span class="op">/</span> <span class="fl">2</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 94.79382</span></span></code></pre></div>
 <p>Read more in <a href="sample-size.html">Sample size</a>. The
 derivation of the standard error is in <a href="mathematics.html#normal_mean_difference">Mathematics</a>.</p>
