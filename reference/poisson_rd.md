@@ -305,15 +305,18 @@ pos::poisson_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, n1 = 100, directio
 #> [1] 0.8703883
 
 # Dual criterion: must also observe a rate difference below -0.3
-pos::poisson_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, n1 = 100, direction = "less", crit_value = -0.3)
+pos::poisson_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2,
+                n1 = 100, direction = "less", crit_value = -0.3)
 #> [1] 0.8368913
 
 # One-sample test: set n2 = Inf
-pos::poisson_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, n1 = 100, n2 = Inf, direction = "less")
+pos::poisson_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2,
+                n1 = 100, n2 = Inf, direction = "less")
 #> [1] 0.9747892
 
 # Plot the predictive distribution with success/failure shading
-pos::poisson_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, n1 = 100, direction = "less", plot = TRUE)
+pos::poisson_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2,
+                n1 = 100, direction = "less", plot = TRUE)
 
 #> [1] 0.8703883
 # Minimum n1 to achieve 80% PoS. n_total = 2*n1 since n2=n1 by default.
@@ -321,7 +324,8 @@ pos::poisson_rd_n(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, pos = 0.8, direc
 #> [1] 73.56589
 
 # One-sample: set n2 = Inf
-pos::poisson_rd_n(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, pos = 0.8, n2 = Inf, direction = "less")
+pos::poisson_rd_n(effect = -0.5, effect_sd = 0.15, mean2 = 1.2,
+                  pos = 0.8, n2 = Inf, direction = "less")
 #> [1] 27.10323
 library(distributional)
 set.seed(42)
@@ -331,7 +335,8 @@ pos::poisson_rd_sim(effect = -0.5, mean2 = 1.2, n1 = 100, direction = "less")
 #> [1] 0.9522843
 
 # With distributional priors
-pos::poisson_rd_sim(effect = dist_normal(-0.5, 0.15), mean2 = 1.2, n1 = 100, direction = "less", ndraws = 1e5)
+pos::poisson_rd_sim(effect = dist_normal(-0.5, 0.15), mean2 = 1.2,
+                    n1 = 100, direction = "less", ndraws = 1e5)
 #> [1] 0.8609065
 pos::poisson_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, n1 = 100, direction = "less")
 #> [1] 0.8703883

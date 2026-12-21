@@ -300,12 +300,14 @@ pos::normal_diff(effect = 1, effect_sd = 0.5, resid_sd = 2, n1 = 100, direction 
 #> [1] 0.7810538
 
 # Dual criterion: trial is successful if p < 2.5% (one-sided; default) and observed difference > 0.1
-pos::normal_diff(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9, n1 = 100, direction = "greater", crit_value = 0.1)
+pos::normal_diff(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9,
+                 n1 = 100, direction = "greater", crit_value = 0.1)
 #> [1] 0.5844062
 
 # Validate against classical power when effect_sd = 0
 # (using z; slightly above pwr::pwr.t.test() which uses t):
-pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 0.9, n1 = 100, direction = "greater", alpha = 0.05)
+pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 0.9,
+                 n1 = 100, direction = "greater", alpha = 0.05)
 #> [1] 0.7618199
 if (requireNamespace("pwr", quietly = TRUE)) {
   pwr::pwr.t.test(d = 0.3/0.9, n = 100, alternative = "greater")$power
@@ -313,7 +315,8 @@ if (requireNamespace("pwr", quietly = TRUE)) {
 #> [1] 0.7593159
 
 # One-sample test: set n2 = Inf
-pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 0.9, n1 = 100, n2 = Inf, direction = "greater", alpha = 0.05)
+pos::normal_diff(effect = 0.3, effect_sd = 0, resid_sd = 0.9,
+                 n1 = 100, n2 = Inf, direction = "greater", alpha = 0.05)
 #> [1] 0.9543404
 power.t.test(delta = 0.3, sd = 0.9, n = 100, type = "one.sample", alternative = "one.sided")$power
 #> [1] 0.9521004
@@ -325,14 +328,13 @@ pos::normal_diff(effect = -0.3, effect_sd = 0.2, resid_sd = 0.9, n1 = 100, direc
 
 # A "less"-direction non-inferiority margin
 # (lower is better; group 1 no more than 0.2 above group 2):
-pos::normal_diff(effect = 0, effect_sd = 0.2, resid_sd = 0.9, n1 = 100,
-  null_value = 0.2, direction = "less")
+pos::normal_diff(effect = 0, effect_sd = 0.2, resid_sd = 0.9,
+                 n1 = 100, null_value = 0.2, direction = "less")
 #> [1] 0.4173624
 
 # Plot the predictive distribution with success/failure shading
-pos::normal_diff(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9, n1 = 100,
-  direction = "greater",
-  crit_value = 0.1, plot = TRUE)
+pos::normal_diff(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9,
+                 n1 = 100, direction = "greater", crit_value = 0.1, plot = TRUE)
 
 #> [1] 0.5844062
 # Minimum n1 to achieve 80% PoS. n_total = 2*n1 since n2=n1 by default.
@@ -340,7 +342,8 @@ pos::normal_diff_n(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9, pos = 0.8, dir
 #> [1] 407.9028
 
 # Corresponds to pwr when effect_sd = 0:
-pos::normal_diff_n(effect = 0.3, effect_sd = 0, resid_sd = 0.9, pos = 0.8, direction = "greater", alpha = 0.05)
+pos::normal_diff_n(effect = 0.3, effect_sd = 0, resid_sd = 0.9,
+                   pos = 0.8, direction = "greater", alpha = 0.05)
 #> [1] 111.286
 if (requireNamespace("pwr", quietly = TRUE)) {
   pwr::pwr.t.test(d = 0.3/0.9, power = 0.8, alternative = "greater")$n
@@ -348,13 +351,15 @@ if (requireNamespace("pwr", quietly = TRUE)) {
 #> [1] 111.9686
 
 # One-sample: set n2 = Inf
-pos::normal_diff_n(effect = 0.3, effect_sd = 0, resid_sd = 0.9, pos = 0.8, n2 = Inf, direction = "greater", alpha = 0.05)
+pos::normal_diff_n(effect = 0.3, effect_sd = 0, resid_sd = 0.9,
+                   pos = 0.8, n2 = Inf, direction = "greater", alpha = 0.05)
 #> [1] 55.64304
 power.t.test(delta = 0.3, sd = 0.9, power = 0.8, type = "one.sample", alternative = "one.sided")$n
 #> [1] 57.02048
 
 # 2:1 allocation: hold n2 = n1/2 throughout the search (returns n1 so n_total = n1 + n1/2)
-pos::normal_diff_n(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9, pos = 0.8, n2 = \(n1) n1/2, direction = "greater")
+pos::normal_diff_n(effect = 0.3, effect_sd = 0.2, resid_sd = 0.9,
+                   pos = 0.8, n2 = \(n1) n1/2, direction = "greater")
 #> [1] 611.8541
 library(distributional)
 set.seed(42)
@@ -364,9 +369,11 @@ pos::normal_diff_sim(effect = 1, resid_sd = 2, n1 = 100, direction = "greater")
 #> [1] 0.9424375
 
 # With distributional priors: should be close to the closed-form result
-pos::normal_diff_sim(effect = dist_normal(1, 0.5), resid_sd = 2, n1 = 100, direction = "greater", ndraws = 1e5)
+pos::normal_diff_sim(effect = dist_normal(1, 0.5), resid_sd = 2,
+                     n1 = 100, direction = "greater", ndraws = 1e5)
 #> [1] 0.7805845
-pos::normal_diff(effect = 1, effect_sd = 0.5, resid_sd = 2, n1 = 100, direction = "greater")  # closed-form reference
+pos::normal_diff(effect = 1, effect_sd = 0.5, resid_sd = 2,
+                 n1 = 100, direction = "greater")
 #> [1] 0.7810538
 
 # Inspect draws to understand sensitivity; all parameters can be distributional

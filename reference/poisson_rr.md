@@ -298,7 +298,8 @@ pos::poisson_rr(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, n1 = 100, d
 #> [1] 0.7666178
 
 # Validate against classical power when effect_sd = 0 (small difference due to Wald approximation):
-pos::poisson_rr(effect = log(1.9/2.5), effect_sd = 0, mean2 = 2.5, n1 = 100, direction = "less", alpha = 0.05)
+pos::poisson_rr(effect = log(1.9/2.5), effect_sd = 0, mean2 = 2.5,
+                n1 = 100, direction = "less", alpha = 0.05)
 #> [1] 0.8862026
 if (requireNamespace("PASSED", quietly = TRUE)) {
   PASSED::power_Poisson(lambda1 = 1.9, lambda2 = 2.5, n1 = 100, n2 = 100,
@@ -307,19 +308,23 @@ if (requireNamespace("PASSED", quietly = TRUE)) {
 #> [1] 0.8725396
 
 # One-sample test: set n2 = Inf
-pos::poisson_rr(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, n1 = 100, n2 = Inf, direction = "less")
+pos::poisson_rr(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2,
+                n1 = 100, n2 = Inf, direction = "less")
 #> [1] 0.827326
 
 # Plot the predictive distribution with success/failure shading
-pos::poisson_rr(effect = log(0.7), effect_sd = 0.2, mean2 = 1.2, n1 = 100, direction = "less", plot = TRUE)
+pos::poisson_rr(effect = log(0.7), effect_sd = 0.2, mean2 = 1.2,
+                n1 = 100, direction = "less", plot = TRUE)
 
 #> [1] 0.62445
 # Minimum n1 to achieve 80% PoS. n_total = 2*n1 since n2=n1 by default.
-pos::poisson_rr_n(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, pos = 0.8, direction = "less")
+pos::poisson_rr_n(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2,
+                  pos = 0.8, direction = "less")
 #> [1] 126.106
 
 # Close to PASSED when effect_sd = 0 (small difference due to Wald approximation):
-pos::poisson_rr_n(effect = log(1.9/2.5), effect_sd = 0, mean2 = 2.5, pos = 0.8, direction = "less", alpha = 0.05)
+pos::poisson_rr_n(effect = log(1.9/2.5), effect_sd = 0, mean2 = 2.5,
+                  pos = 0.8, direction = "less", alpha = 0.05)
 #> [1] 76.04005
 if (requireNamespace("PASSED", quietly = TRUE)) {
   PASSED::power_Poisson(lambda1 = 1.9, lambda2 = 2.5, power = 0.8, alternative = "one.sided")$N
@@ -327,7 +332,8 @@ if (requireNamespace("PASSED", quietly = TRUE)) {
 #> [1] 78.9365
 
 # One-sample: set n2 = Inf
-pos::poisson_rr_n(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, pos = 0.8, n2 = Inf, direction = "less")
+pos::poisson_rr_n(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2,
+                  pos = 0.8, n2 = Inf, direction = "less")
 #> [1] 79.64588
 library(distributional)
 set.seed(42)
@@ -337,7 +343,8 @@ pos::poisson_rr_sim(effect = log(0.7), mean2 = 1.2, n1 = 100, direction = "less"
 #> [1] 0.7078893
 
 # With distributional priors
-pos::poisson_rr_sim(effect = dist_normal(log(0.7), 0.3), mean2 = 1.2, n1 = 100, direction = "less", ndraws = 1e5)
+pos::poisson_rr_sim(effect = dist_normal(log(0.7), 0.3), mean2 = 1.2,
+                    n1 = 100, direction = "less", ndraws = 1e5)
 #> [1] 0.5921971
 pos::poisson_rr(effect = log(0.7), effect_sd = 0.3, mean2 = 1.2, n1 = 100, direction = "less")
 #> [1] 0.5926901

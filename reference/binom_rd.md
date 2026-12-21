@@ -312,11 +312,13 @@ pos::binom_rd(effect = 0.1, effect_sd = 0.03, prob2 = 0.3, n1 = 400, direction =
 #> [1] 0.7767764
 
 # Dual criterion: trial is successful only if also observed RD > 0.05
-pos::binom_rd(effect = 0.1, effect_sd = 0.03, prob2 = 0.3, n1 = 400, direction = "greater", crit_value = 0.05)
+pos::binom_rd(effect = 0.1, effect_sd = 0.03, prob2 = 0.3,
+              n1 = 400, direction = "greater", crit_value = 0.05)
 #> [1] 0.7767764
 
 # Validate against classical power when effect_sd = 0:
-pos::binom_rd(effect = 0.1, effect_sd = 0, prob2 = 0.3, n1 = 300, direction = "greater", alpha = 0.05)
+pos::binom_rd(effect = 0.1, effect_sd = 0, prob2 = 0.3,
+              n1 = 300, direction = "greater", alpha = 0.05)
 #> [1] 0.8256555
 if (requireNamespace("pwrss", quietly = TRUE)) {
   pwrss::power.z.twoprops(prob1 = 0.4, prob2 = 0.3, n2 = 300, alpha = 0.05,
@@ -325,7 +327,8 @@ if (requireNamespace("pwrss", quietly = TRUE)) {
 #> [1] 0.8256555
 
 # One-sample test: set n2 = Inf
-pos::binom_rd(effect = 0.1, effect_sd = 0.03, prob2 = 0.3, n1 = 400, n2 = Inf, direction = "greater")
+pos::binom_rd(effect = 0.1, effect_sd = 0.03, prob2 = 0.3,
+              n1 = 400, n2 = Inf, direction = "greater")
 #> [1] 0.9102666
 
 # "Less" direction (group 1 risk < group 2 risk): negative effect with direction = "less"
@@ -333,7 +336,8 @@ pos::binom_rd(effect = -0.1, effect_sd = 0.03, prob2 = 0.3, n1 = 400, direction 
 #> [1] 0.8277877
 
 # Plot the predictive distribution with success/failure shading
-pos::binom_rd(effect = 0.1, effect_sd = 0.03, prob2 = 0.3, n1 = 400, direction = "greater", plot = TRUE)
+pos::binom_rd(effect = 0.1, effect_sd = 0.03, prob2 = 0.3,
+              n1 = 400, direction = "greater", plot = TRUE)
 
 #> [1] 0.7767764
 
@@ -357,7 +361,8 @@ pos::binom_rd_n(effect = 0.1, effect_sd = 0.03, prob2 = 0.3, pos = 0.8, directio
 #> [1] 435.5875
 
 # One-sample: set n2 = Inf
-pos::binom_rd_n(effect = 0.1, effect_sd = 0.03, prob2 = 0.3, pos = 0.8, n2 = Inf, direction = "greater")
+pos::binom_rd_n(effect = 0.1, effect_sd = 0.03, prob2 = 0.3,
+                pos = 0.8, n2 = Inf, direction = "greater")
 #> [1] 232.3133
 library(distributional)
 set.seed(42)
@@ -367,12 +372,14 @@ pos::binom_rd_sim(effect = 0.1, prob2 = 0.3, n1 = 300, direction = "greater")
 #> [1] 0.7330373
 
 # With distributional priors: should be close to the closed-form result
-pos::binom_rd_sim(effect = dist_normal(0.1, 0.03), prob2 = 0.3, n1 = 300, direction = "greater", ndraws = 1e5)
+pos::binom_rd_sim(effect = dist_normal(0.1, 0.03), prob2 = 0.3,
+                  n1 = 300, direction = "greater", ndraws = 1e5)
 #> [1] 0.689092
 pos::binom_rd(effect = 0.1, effect_sd = 0.03, prob2 = 0.3, n1 = 300, direction = "greater")
 #> [1] 0.6885533
 
 # Beta prior on prob2
-pos::binom_rd_sim(effect = 0.1, prob2 = dist_beta(3, 7), n1 = 300, direction = "greater", ndraws = 1e5)
+pos::binom_rd_sim(effect = 0.1, prob2 = dist_beta(3, 7),
+                  n1 = 300, direction = "greater", ndraws = 1e5)
 #> [1] 0.7715601
 ```

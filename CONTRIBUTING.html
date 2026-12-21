@@ -85,6 +85,9 @@
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">document</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu">rcmdcheck</span><span class="fu">::</span><span class="fu">rcmdcheck</span><span class="op">(</span>args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"--no-tests"</span>, <span class="st">"--no-examples"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># Check URLs in package (not site)</span></span>
+<span><span class="fu">urlchecker</span><span class="fu">::</span><span class="fu">url_check</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># LINT (uses .lintr)</span></span>
 <span><span class="fu">lintr</span><span class="fu">::</span><span class="fu">lint_package</span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
@@ -104,7 +107,7 @@
 </div>
 <div class="section level2">
 <h2 id="releasing-to-cran">Releasing to CRAN<a class="anchor" aria-label="anchor" href="#releasing-to-cran"></a></h2>
-<p>Checklist before releasing to CRAN: * Update DESCRIPTION, including version number * Run everything above * Push to github and pass tests. * <code>devtools::check_win_devel()</code> and <code>devtools::check_win_release()</code> * <code>urlchecker::url_check()</code> * Submit to CRAN</p>
+<p>Checklist before releasing to CRAN: * Update DESCRIPTION, including version number * Run everything above * Push to github and pass tests. * Check win-builder: <code>devtools::check_win_devel()</code> and <code>devtools::check_win_release()</code> * Submit to CRAN: <code>devtools::submit_cran()</code> * Tag commit on github once CRAN releases.</p>
 </div>
 </div>
 

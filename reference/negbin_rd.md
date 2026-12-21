@@ -327,37 +327,38 @@ trials with time-to-event outcomes." *Statistics in Medicine*,
 
 ``` r
 # PoS for a two-arm trial: 100 participants/arm, expected rate difference -0.5 (group 2 rate 1.2)
-pos::negbin_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5, n1 = 100, direction = "less")
+pos::negbin_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5,
+               n1 = 100, direction = "less")
 #> [1] 0.7715412
 
 # Dual criterion: must also observe a rate difference below -0.3
-pos::negbin_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5, n1 = 100,
-  direction = "less",
-  crit_value = -0.3)
+pos::negbin_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5,
+               n1 = 100, direction = "less", crit_value = -0.3)
 #> [1] 0.7715412
 
 # One-sample test: set n2 = Inf
-pos::negbin_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5, n1 = 100, n2 = Inf, direction = "less")
+pos::negbin_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5,
+               n1 = 100, n2 = Inf, direction = "less")
 #> [1] 0.9583046
 
 # "Greater" direction (group 1 rate > group 2 rate): positive effect with direction = "greater"
-pos::negbin_rd(effect = 0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5, n1 = 100,
-  direction = "greater")
+pos::negbin_rd(effect = 0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5,
+               n1 = 100, direction = "greater")
 #> [1] 0.5861967
 
 # Plot the predictive distribution with success/failure shading
-pos::negbin_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5, n1 = 100,
-  direction = "less",
-  plot = TRUE)
+pos::negbin_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5,
+               n1 = 100, direction = "less", plot = TRUE)
 
 #> [1] 0.7715412
 # Minimum n1 to achieve 80% PoS. n_total = 2*n1 since n2=n1 by default.
-pos::negbin_rd_n(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5, pos = 0.8, direction = "less")
+pos::negbin_rd_n(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5,
+                 pos = 0.8, direction = "less")
 #> [1] 110.9296
 
 # One-sample: set n2 = Inf
-pos::negbin_rd_n(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5, pos = 0.8,
-  n2 = Inf, direction = "less")
+pos::negbin_rd_n(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5,
+                 pos = 0.8, n2 = Inf, direction = "less")
 #> [1] 36.58935
 library(distributional)
 set.seed(42)
@@ -367,10 +368,10 @@ pos::negbin_rd_sim(effect = -0.5, mean2 = 1.2, dispersion = 0.5, n1 = 100, direc
 #> [1] 0.8398927
 
 # With distributional priors: should be close to the closed-form result
-pos::negbin_rd_sim(effect = dist_normal(-0.5, 0.15), mean2 = 1.2, dispersion = 0.5, n1 = 100,
-  direction = "less",
-  ndraws = 1e5)
+pos::negbin_rd_sim(effect = dist_normal(-0.5, 0.15), mean2 = 1.2, dispersion = 0.5,
+                   n1 = 100, direction = "less", ndraws = 1e5)
 #> [1] 0.7638543
-pos::negbin_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5, n1 = 100, direction = "less")
+pos::negbin_rd(effect = -0.5, effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5,
+               n1 = 100, direction = "less")
 #> [1] 0.7715412
 ```

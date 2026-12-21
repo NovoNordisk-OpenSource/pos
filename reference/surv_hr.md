@@ -319,7 +319,8 @@ pos::surv_hr(effect = log(0.6), effect_sd = 0.2, events1 = 150, direction = "les
 #> [1] 0.8910176
 
 # With dual criterion: must also observe log-HR < log(0.7)
-pos::surv_hr(effect = log(0.6), effect_sd = 0.2, events1 = 150, direction = "less", crit_value = log(0.7))
+pos::surv_hr(effect = log(0.6), effect_sd = 0.2,
+             events1 = 150, direction = "less", crit_value = log(0.7))
 #> [1] 0.747771
 
 # "Greater" direction (test for an increased hazard / harm):
@@ -340,7 +341,8 @@ if (requireNamespace("rpact", quietly = TRUE)) {
 #> [1] 0.8295212
 
 # Expected event split under HR = 0.7: q = 2*0.7 / (2*0.7 + 1) = 0.58
-pos::surv_hr(effect = log(0.7), effect_sd = 0, events1 = 0.58 * 300, events2 = 0.42 * 300, direction = "less")
+pos::surv_hr(effect = log(0.7), effect_sd = 0,
+             events1 = 0.58 * 300, events2 = 0.42 * 300, direction = "less")
 #> [1] 0.8619534
 
 # One-sample test (historical control): set events2 = Inf
@@ -356,7 +358,8 @@ pos::surv_hr_n(effect = log(0.7), effect_sd = 0.3, pos = 0.8, direction = "less"
 #> [1] 760.2846
 
 # Keep the Schoenfeld 2:1 split while searching (total events = 1.5 * events1)
-pos::surv_hr_n(effect = log(0.7), effect_sd = 0.2, pos = 0.8, events2 = \(e1) e1/2, direction = "less")
+pos::surv_hr_n(effect = log(0.7), effect_sd = 0.2,
+               pos = 0.8, events2 = \(e1) e1/2, direction = "less")
 #> [1] 386.2485
 
 # One-sample: set events2 = Inf
@@ -366,8 +369,10 @@ library(distributional)
 set.seed(42)
 
 # With distributional priors: matches the closed-form result within Monte Carlo error
-pos::surv_hr_sim(effect = dist_normal(log(0.6), 0.3), events1 = 150, direction = "less", crit_value = log(0.75))
+pos::surv_hr_sim(effect = dist_normal(log(0.6), 0.3),
+                 events1 = 150, direction = "less", crit_value = log(0.75))
 #> [1] 0.7566193
-pos::surv_hr(effect = log(0.6), effect_sd = 0.3, events1 = 150, direction = "less", crit_value = log(0.75))
+pos::surv_hr(effect = log(0.6), effect_sd = 0.3,
+             events1 = 150, direction = "less", crit_value = log(0.75))
 #> [1] 0.7562113
 ```

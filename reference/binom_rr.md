@@ -312,11 +312,13 @@ pos::binom_rr(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, directi
 #> [1] 0.8408733
 
 # Dual criterion: trial is successful only if also observed RR > 1.4
-pos::binom_rr(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, direction = "greater", crit_value = log(1.4))
+pos::binom_rr(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3,
+              n1 = 400, direction = "greater", crit_value = log(1.4))
 #> [1] 0.6224919
 
 # One-sample test: set n2 = Inf
-pos::binom_rr(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, n2 = Inf, direction = "greater")
+pos::binom_rr(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3,
+              n1 = 400, n2 = Inf, direction = "greater")
 #> [1] 0.9239187
 
 # "Less" direction (group 1 risk < group 2 risk): negative effect with direction = "less"
@@ -324,7 +326,8 @@ pos::binom_rr(effect = log(1/1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, direc
 #> [1] 0.7492813
 
 # Plot the predictive distribution with success/failure shading
-pos::binom_rr(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, direction = "greater", plot = TRUE)
+pos::binom_rr(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3,
+              n1 = 400, direction = "greater", plot = TRUE)
 
 #> [1] 0.8408733
 # Minimum n1 to achieve 80% PoS. n_total = 2*n1 since n2=n1 by default.
@@ -332,7 +335,8 @@ pos::binom_rr_n(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3, pos = 0.8, dire
 #> [1] 646.2756
 
 # One-sample: set n2 = Inf
-pos::binom_rr_n(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3, pos = 0.8, n2 = Inf, direction = "greater")
+pos::binom_rr_n(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3,
+                pos = 0.8, n2 = Inf, direction = "greater")
 #> [1] 222.1572
 library(distributional)
 set.seed(42)
@@ -343,12 +347,14 @@ pos::binom_rr_sim(effect = log(1.5), prob2 = 0.1, n1 = 300, direction = "greater
 
 # With distributional priors: should be close to the closed-form result.
 # Use a low prob2 so prob2 * exp(effect) stays below 1 across the prior.
-pos::binom_rr_sim(effect = dist_normal(log(1.5), 0.3), prob2 = 0.1, n1 = 300, direction = "greater", ndraws = 1e5)
+pos::binom_rr_sim(effect = dist_normal(log(1.5), 0.3), prob2 = 0.1,
+                  n1 = 300, direction = "greater", ndraws = 1e5)
 #> [1] 0.4780535
 pos::binom_rr(effect = log(1.5), effect_sd = 0.3, prob2 = 0.1, n1 = 300, direction = "greater")
 #> [1] 0.4701625
 
 # Beta prior on prob2 (a low prob2 keeps prob1 < 1)
-pos::binom_rr_sim(effect = log(1.5), prob2 = dist_beta(2, 18), n1 = 300, direction = "greater", ndraws = 1e5)
+pos::binom_rr_sim(effect = log(1.5), prob2 = dist_beta(2, 18),
+                  n1 = 300, direction = "greater", ndraws = 1e5)
 #> [1] 0.4297711
 ```

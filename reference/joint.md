@@ -297,12 +297,12 @@ varies.
 ``` r
 # 1) Multiple studies, one shared (normal) primary endpoint, fully shared effect
 studies1 = list(
-  study_a = list(primary = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1,
-                                resid_sd = 1, n1 = 200, direction = "greater")),
-  study_b = list(primary = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1,
-                                resid_sd = 1, n1 = 150, direction = "greater")),
-  study_c = list(primary = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1,
-                                resid_sd = 1, n1 = 300, direction = "greater"))
+  study_a = list(primary = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1, resid_sd = 1,
+                                n1 = 200, direction = "greater")),
+  study_b = list(primary = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1, resid_sd = 1,
+                                n1 = 150, direction = "greater")),
+  study_c = list(primary = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1, resid_sd = 1,
+                                n1 = 300, direction = "greater"))
 )
 pos::joint(studies1, cor_study = 1)
 #> [1] 0.8155448
@@ -313,12 +313,13 @@ pos::joint(studies1, cor_study = 1)
 #    (`null_value`), and `bin` uses both.
 studies2 = list(
   study_a = list(
-    cont  = list(fn = pos::normal_diff, effect = 0.3, effect_sd = 0.10,
-                 resid_sd = 1, n1 = 300, direction = "greater", crit_value = 0.1),
-    count = list(fn = pos::negbin_rr, effect = log(0.8), effect_sd = 0.15,
-                 mean2 = 1.2, dispersion = 0.5, n1 = 300, direction = "less", null_value = log(1.25)),
-    bin   = list(fn = pos::binom_or, effect = log(1.5), effect_sd = 0.20,
-                 prob2 = 0.3, n1 = 600, direction = "greater", null_value = log(1.1), crit_value = log(1.2))
+    cont  = list(fn = pos::normal_diff, effect = 0.3, effect_sd = 0.10, resid_sd = 1,
+                 n1 = 300, direction = "greater", crit_value = 0.1),
+    count = list(fn = pos::negbin_rr,
+                 effect = log(0.8), effect_sd = 0.15, mean2 = 1.2, dispersion = 0.5,
+                 n1 = 300, direction = "less", null_value = log(1.25)),
+    bin   = list(fn = pos::binom_or, effect = log(1.5), effect_sd = 0.20, prob2 = 0.3,
+                 n1 = 600, direction = "greater", null_value = log(1.1), crit_value = log(1.2))
   )
 )
 # Correlations are on the Wald scale. `count` improves downwards (log-RR < 0),
@@ -335,18 +336,17 @@ pos::joint(studies2, cor_estimate = cor_estimate2, cor_effect = cor_effect2)
 set.seed(42)  # Reproducible results with 3 or more units (endpoints across studies)
 studies3 = list(
   study_a = list(
-    primary   = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.10,
-                     resid_sd = 1, n1 = 200, direction = "greater", crit_value = 0.2),
-    responder = list(fn = pos::binom_or, effect = log(2.0), effect_sd = 0.20,
-                     prob2 = 0.2, n1 = 400, direction = "greater", null_value = log(1.1))
+    primary   = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.10, resid_sd = 1,
+                     n1 = 200, direction = "greater", crit_value = 0.2),
+    responder = list(fn = pos::binom_or, effect = log(2.0), effect_sd = 0.20, prob2 = 0.2,
+                     n1 = 400, direction = "greater", null_value = log(1.1))
   ),
   study_b = list(
-    primary = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.10,
-                   resid_sd = 1, n1 = 150, direction = "greater", crit_value = 0.1),
-    count   = list(fn = pos::negbin_rr, effect = log(0.8), effect_sd = 0.15,
-                   mean2 = 1.0, dispersion = 0.4, n1 = 150,
-                   direction = "less",
-                   null_value = log(1.25), crit_value = log(0.95))
+    primary = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.10, resid_sd = 1,
+                   n1 = 150, direction = "greater", crit_value = 0.1),
+    count   = list(fn = pos::negbin_rr,
+                   effect = log(0.8), effect_sd = 0.15, mean2 = 1.0, dispersion = 0.4,
+                   n1 = 150, direction = "less", null_value = log(1.25), crit_value = log(0.95))
   )
 )
 signs3 = c(primary = 1, responder = 1, count = -1)  # `count` improves downwards
@@ -356,7 +356,8 @@ pos::joint(studies3, cor_estimate = cor_estimate3, cor_effect = cor_effect3, cor
 #> [1] 0.6355308
 
 # 4) Outcome pattern: probability that study A succeeds but replicate study B fails
-trial = list(fn = pos::normal_diff, effect = 0.25, effect_sd = 0.1, resid_sd = 1, n1 = 250, direction = "greater")
+trial = list(fn = pos::normal_diff, effect = 0.25, effect_sd = 0.1, resid_sd = 1,
+             n1 = 250, direction = "greater")
 pos::joint(list(study_a = list(primary = trial),
                 study_b = list(primary = c(trial, invert = TRUE))),
            cor_study = 1)
@@ -375,9 +376,10 @@ set.seed(42)
 
 # Two correlated endpoints in one study, with distributional priors
 studies = list(study_a = list(
-  cont = list(fn = pos::normal_diff, effect = dist_normal(0.4, 0.1), resid_sd = 1, n1 = 300, direction = "greater"),
-  bin  = list(fn = pos::binom_or,    effect = dist_normal(log(1.6), 0.2),
-              prob2 = dist_beta(3, 7), n1 = 300, direction = "greater")
+  cont = list(fn = pos::normal_diff, effect = dist_normal(0.4, 0.1), resid_sd = 1,
+              n1 = 300, direction = "greater"),
+  bin  = list(fn = pos::binom_or,    effect = dist_normal(log(1.6), 0.2), prob2 = dist_beta(3, 7),
+              n1 = 300, direction = "greater")
 ))
 cor_e = matrix(c(1, 0.4, 0.4, 1), 2, 2, dimnames = list(c("cont", "bin"), c("cont", "bin")))
 pos::joint_sim(studies, cor_estimate = cor_e, cor_effect = 0.8, ndraws = 1e5)
@@ -385,14 +387,18 @@ pos::joint_sim(studies, cor_estimate = cor_e, cor_effect = 0.8, ndraws = 1e5)
 
 # With Gaussian priors it agrees with the closed-form joint()
 studies_g = list(study_a = list(
-  cont = list(fn = pos::normal_diff, effect = dist_normal(0.4, 0.1), resid_sd = 1, n1 = 300, direction = "greater"),
-  bin  = list(fn = pos::binom_or,    effect = dist_normal(log(1.6), 0.2), prob2 = 0.3, n1 = 300, direction = "greater")
+  cont = list(fn = pos::normal_diff, effect = dist_normal(0.4, 0.1), resid_sd = 1,
+              n1 = 300, direction = "greater"),
+  bin  = list(fn = pos::binom_or,    effect = dist_normal(log(1.6), 0.2), prob2 = 0.3,
+              n1 = 300, direction = "greater")
 ))
 pos::joint_sim(studies_g, cor_estimate = cor_e, cor_effect = 0.8, ndraws = 1e5)
 #> [1] 0.68561
 pos::joint(list(study_a = list(
-  cont = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1, resid_sd = 1, n1 = 300, direction = "greater"),
-  bin  = list(fn = pos::binom_or,    effect = log(1.6), effect_sd = 0.2, prob2 = 0.3, n1 = 300, direction = "greater")
+  cont = list(fn = pos::normal_diff, effect = 0.4, effect_sd = 0.1, resid_sd = 1,
+              n1 = 300, direction = "greater"),
+  bin  = list(fn = pos::binom_or,    effect = log(1.6), effect_sd = 0.2, prob2 = 0.3,
+              n1 = 300, direction = "greater")
 )), cor_estimate = cor_e, cor_effect = 0.8)
 #> [1] 0.6879657
 

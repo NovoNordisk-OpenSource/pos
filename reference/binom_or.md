@@ -309,12 +309,14 @@ pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, directi
 #> [1] 0.6732242
 
 # Dual criterion: trial is successful only if also observed OR > 1.4
-pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, direction = "greater", crit_value = log(1.4))
+pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3,
+              n1 = 400, direction = "greater", crit_value = log(1.4))
 #> [1] 0.6087992
 
 # Validate against classical power when effect_sd = 0
 # (small difference due to Demidenko variance correction in pwrss):
-pos::binom_or(effect = log(1.5), effect_sd = 0, prob2 = 0.3, n1 = 300, direction = "greater", alpha = 0.05)
+pos::binom_or(effect = log(1.5), effect_sd = 0, prob2 = 0.3,
+              n1 = 300, direction = "greater", alpha = 0.05)
 #> [1] 0.7584353
 if (requireNamespace("pwrss", quietly = TRUE)) {
   pwrss::power.z.logistic(base.prob = 0.3, odds.ratio = 1.5, n = 600, alpha = 0.05,
@@ -323,7 +325,8 @@ if (requireNamespace("pwrss", quietly = TRUE)) {
 #> [1] 0.759665
 
 # One-sample test: set n2 = Inf
-pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, n2 = Inf, direction = "greater")
+pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3,
+              n1 = 400, n2 = Inf, direction = "greater")
 #> [1] 0.8187969
 
 # "Less" direction (group 1 odds < group 2 odds): negative effect with direction = "less"
@@ -331,7 +334,8 @@ pos::binom_or(effect = log(1/1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, direc
 #> [1] 0.6324927
 
 # Plot the predictive distribution with success/failure shading
-pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3, n1 = 400, direction = "greater", plot = TRUE)
+pos::binom_or(effect = log(1.5), effect_sd = 0.2, prob2 = 0.3,
+              n1 = 400, direction = "greater", plot = TRUE)
 
 #> [1] 0.6732242
 # Minimum n1 to achieve 80% PoS. n_total = 2*n1 since n2=n1 by default.
@@ -339,7 +343,8 @@ pos::binom_or_n(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3, pos = 0.8, dire
 #> [1] 1628.672
 
 # Corresponds approximately to pwrss when effect_sd = 0:
-pos::binom_or_n(effect = log(1.5), effect_sd = 0, prob2 = 0.3, pos = 0.8, direction = "greater", alpha = 0.05)
+pos::binom_or_n(effect = log(1.5), effect_sd = 0, prob2 = 0.3,
+                pos = 0.8, direction = "greater", alpha = 0.05)
 #> [1] 336.9648
 if (requireNamespace("pwrss", quietly = TRUE)) {
   pwrss::power.z.logistic(base.prob = 0.3, odds.ratio = 1.5, power = 0.8, alpha = 0.05,
@@ -348,7 +353,8 @@ if (requireNamespace("pwrss", quietly = TRUE)) {
 #> [1] 336
 
 # One-sample: set n2 = Inf
-pos::binom_or_n(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3, pos = 0.8, n2 = Inf, direction = "greater")
+pos::binom_or_n(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3,
+                pos = 0.8, n2 = Inf, direction = "greater")
 #> [1] 763.1245
 library(distributional)
 set.seed(42)
@@ -358,12 +364,14 @@ pos::binom_or_sim(effect = log(1.5), prob2 = 0.3, n1 = 300, direction = "greater
 #> [1] 0.6503138
 
 # With distributional priors: should be close to the closed-form result
-pos::binom_or_sim(effect = dist_normal(log(1.5), 0.3), prob2 = 0.3, n1 = 300, direction = "greater", ndraws = 1e5)
+pos::binom_or_sim(effect = dist_normal(log(1.5), 0.3), prob2 = 0.3,
+                  n1 = 300, direction = "greater", ndraws = 1e5)
 #> [1] 0.5763087
 pos::binom_or(effect = log(1.5), effect_sd = 0.3, prob2 = 0.3, n1 = 300, direction = "greater")
 #> [1] 0.5764281
 
 # Beta prior on prob2
-pos::binom_or_sim(effect = log(1.5), prob2 = dist_beta(3, 7), n1 = 300, direction = "greater", ndraws = 1e5)
+pos::binom_or_sim(effect = log(1.5), prob2 = dist_beta(3, 7),
+                  n1 = 300, direction = "greater", ndraws = 1e5)
 #> [1] 0.5949458
 ```

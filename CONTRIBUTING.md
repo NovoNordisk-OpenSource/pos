@@ -44,6 +44,9 @@ rcmdcheck::rcmdcheck(args = c("--no-tests", "--no-vignettes", "--as-cran"), env 
 devtools::document()
 rcmdcheck::rcmdcheck(args = c("--no-tests", "--no-examples"))
 
+# Check URLs in package (not site)
+urlchecker::url_check()
+
 # LINT (uses .lintr)
 lintr::lint_package()
 
@@ -69,5 +72,6 @@ than AI suggests.
 
 Checklist before releasing to CRAN: \* Update DESCRIPTION, including
 version number \* Run everything above \* Push to github and pass tests.
-\* `devtools::check_win_devel()` and `devtools::check_win_release()` \*
-`urlchecker::url_check()` \* Submit to CRAN
+\* Check win-builder: `devtools::check_win_devel()` and
+`devtools::check_win_release()` \* Submit to CRAN:
+`devtools::submit_cran()` \* Tag commit on github once CRAN releases.

@@ -319,23 +319,23 @@ trials with time-to-event outcomes." *Statistics in Medicine*,
 
 ``` r
 # PoS for a two-arm trial: 100 participants/arm, expected 1-0.7/1.2 = 42% rate reduction
-pos::negbin_rr(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, n1 = 100, direction = "less")
+pos::negbin_rr(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5,
+               n1 = 100, direction = "less")
 #> [1] 0.7013719
 
 # With dual criterion: must also observe log-RR < log(0.9)
-pos::negbin_rr(effect = log(0.7), effect_sd = 0.2, mean2 = 1.2, dispersion = 0.5, n1 = 100,
-  direction = "less",
-  crit_value = log(0.9))
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.2, mean2 = 1.2, dispersion = 0.5,
+               n1 = 100, direction = "less", crit_value = log(0.9))
 #> [1] 0.523852
 
 # If a previous study had RR = 0.7, group 2 rate = 4 events/year, and trial duration = 0.5 years:
-pos::negbin_rr(effect = log(0.7), effect_sd = 0.2, mean2 = 4 * 0.5, dispersion = 0.5, n1 = 100, direction = "less")
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.2, mean2 = 4 * 0.5, dispersion = 0.5,
+               n1 = 100, direction = "less")
 #> [1] 0.6028914
 
 # Exactly matches PASSED (approach = 2) when effect_sd = 0
-pos::negbin_rr(effect = log(1.9/2.5), effect_sd = 0, mean2 = 2.5, dispersion = 1/3, n1 = 100,
-  direction = "less",
-  alpha = 0.05)
+pos::negbin_rr(effect = log(1.9/2.5), effect_sd = 0, mean2 = 2.5, dispersion = 1/3,
+               n1 = 100, direction = "less", alpha = 0.05)
 #> [1] 0.7017824
 if (requireNamespace("PASSED", quietly = TRUE)) {
   PASSED::power_NegativeBinomial(mu1 = 1.9, mu2 = 2.5, theta = 3,
@@ -344,29 +344,28 @@ if (requireNamespace("PASSED", quietly = TRUE)) {
 #> [1] 0.7017824
 
 # One-sample test: set n2 = Inf
-pos::negbin_rr(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, n1 = 100,
-  n2 = Inf, direction = "less")
+pos::negbin_rr(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5,
+               n1 = 100, n2 = Inf, direction = "less")
 #> [1] 0.7901922
 
 # "Greater" direction (test for an increased rate): positive effect with direction = "greater"
-pos::negbin_rr(effect = log(1.3), effect_sd = 0.2, mean2 = 1.2, dispersion = 0.5, n1 = 100,
-  direction = "greater")
+pos::negbin_rr(effect = log(1.3), effect_sd = 0.2, mean2 = 1.2, dispersion = 0.5,
+               n1 = 100, direction = "greater")
 #> [1] 0.4283613
 
 # Plot the predictive distribution with success/failure shading
-pos::negbin_rr(effect = log(0.7), effect_sd = 0.2, mean2 = 1.2, dispersion = 0.5, n1 = 100,
-  direction = "less",
-  plot = TRUE)
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.2, mean2 = 1.2, dispersion = 0.5,
+               n1 = 100, direction = "less", plot = TRUE)
 
 #> [1] 0.523852
 # Minimum n1 to achieve 80% PoS. n_total = 2*n1 since n2=n1 by default.
-pos::negbin_rr_n(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, pos = 0.8, direction = "less")
+pos::negbin_rr_n(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5,
+                 pos = 0.8, direction = "less")
 #> [1] 181.8581
 
 # Exactly matches PASSED (approach = 2) when effect_sd = 0
-pos::negbin_rr_n(effect = log(1.9/2.5), effect_sd = 0, mean2 = 2.5, dispersion = 1/3, pos = 0.8,
-  direction = "less",
-  alpha = 0.05)
+pos::negbin_rr_n(effect = log(1.9/2.5), effect_sd = 0, mean2 = 2.5, dispersion = 1/3,
+                 pos = 0.8, direction = "less", alpha = 0.05)
 #> [1] 130.7658
 if (requireNamespace("PASSED", quietly = TRUE)) {
   PASSED::power_NegativeBinomial(mu1 = 1.9, mu2 = 2.5, theta = 3, power = 0.8,
@@ -375,8 +374,8 @@ if (requireNamespace("PASSED", quietly = TRUE)) {
 #> [1] 130.7658
 
 # One-sample: set n2 = Inf
-pos::negbin_rr_n(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, pos = 0.8,
-  n2 = Inf, direction = "less")
+pos::negbin_rr_n(effect = log(0.7/1.2), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5,
+                 pos = 0.8, n2 = Inf, direction = "less")
 #> [1] 107.5219
 library(distributional)
 set.seed(42)
@@ -386,10 +385,10 @@ pos::negbin_rr_sim(effect = log(0.7), mean2 = 1.2, dispersion = 0.5, n1 = 100, d
 #> [1] 0.5363238
 
 # With distributional priors: should be close to the closed-form result
-pos::negbin_rr_sim(effect = dist_normal(log(0.7), 0.3), mean2 = 1.2, dispersion = 0.5, n1 = 100,
-  direction = "less",
-  ndraws = 1e5)
+pos::negbin_rr_sim(effect = dist_normal(log(0.7), 0.3), mean2 = 1.2, dispersion = 0.5,
+                   n1 = 100, direction = "less", ndraws = 1e5)
 #> [1] 0.5125791
-pos::negbin_rr(effect = log(0.7), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5, n1 = 100, direction = "less")
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.3, mean2 = 1.2, dispersion = 0.5,
+               n1 = 100, direction = "less")
 #> [1] 0.5182346
 ```
