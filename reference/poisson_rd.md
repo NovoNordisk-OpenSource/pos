@@ -8,10 +8,7 @@
 - `poisson_rd_n()` finds the sample size in group 1 (`n1`) for a target
   PoS.
 
-- `poisson_rd_sim()` is a Monte Carlo version in which any parameter may
-  be a
-  [`distributional`](https://pkg.mitchelloharawild.com/distributional/reference/distributional-package.html)
-  or `RBesT::mix*()` object, and `effect` may also be a bayesmeta fit
+- `poisson_rd_sim()` averages power over draws from the design prior
   (see Simulation inputs).
 
 ## Usage
@@ -132,10 +129,11 @@ poisson_rd_sim(
 
 - plot:
 
-  `FALSE` (default), `TRUE`, or a named list configuring the plot.
-  Requires scalar inputs. The list may contain regular plot() arguments
-  such as `main`, `xlab`, `ylab`, `xlim`, `ylim`, `yaxt`. Additional
-  arguments control pos annotations:
+  `FALSE` (default), `TRUE`, or a named list configuring the plot. The
+  closed form requires scalar inputs for plotting. The list passes
+  `main`, `xlab`, `ylab`, `xlim`, `ylim`, and `yaxt` to
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html). Two further
+  options control pos annotations.
 
   - `lines`: which reference lines to draw, among `"null_value"`,
     `"crit_alpha"` and `"crit_value"` (default: all). Named elements
@@ -156,8 +154,8 @@ poisson_rd_sim(
 
 - invert:
 
-  Logical. If `TRUE`, lack of statistical significance is success (i.e.
-  `1 - PoS`). Requires `crit_value = null_value`. Mainly useful in
+  Logical. If `TRUE`, the opposite side of the success threshold counts
+  as success (`1 - PoS`). Requires `crit_value = null_value`. Useful in
   [`joint()`](https://novonordisk-opensource.github.io/pos/reference/joint.md)
   to get the probability of a specific outcome pattern, e.g. one unit
   succeeds while another fails. `plot = TRUE` also follows `invert`.
@@ -175,8 +173,8 @@ poisson_rd_sim(
 
 - interval:
 
-  Numeric vector of length 2 giving the search interval for n1. The
-  returned n1 is not rounded.
+  Lower and upper search bounds for the group 1 sample size (`n1`). The
+  result is unrounded.
 
 - ndraws:
 
@@ -195,30 +193,30 @@ poisson_rd_sim(
 
 - `poisson_rd_n()` returns n1 (sample size in group 1).
 
-- `poisson_rd_sim()` returns a scalar PoS (`output = "pos"`), or
-  (`output = "draws"`) a data frame with `ndraws` rows: the drawn
-  parameters (in argument order) plus
+- `poisson_rd_sim()` returns a scalar PoS by default. With
+  `output = "draws"` it returns a data frame with `ndraws` rows. The
+  drawn inputs appear in argument order.
 
-  - `se`: the standard error (SE) of the estimate given the drawn
+  - `se` is the standard error (SE) of the estimate given the drawn
     values.
 
-  - `crit_alpha`: the significance criterion
+  - `crit_alpha` is the significance criterion.
 
-  - `crit_value`: the drawn `crit_value`, i.e., relevance criterion.
+  - `crit_value` is the relevance criterion.
 
-  - `threshold`: the success threshold, i.e., the strictest of
-    `crit_alpha` and `crit_value`.
+  - `threshold` is the success threshold, the stricter of the two
+    criteria.
 
-  - `power`: power given the drawn values. Its mean is the PoS.
+  - `power` is power given the drawn values. `pos = mean(power)`.
 
-  - `estimate`: one simulated observed effect estimate,
-    `effect + se * rnorm(1)`.
+  - `estimate` is a simulated estimate, `effect + se * rnorm(1)`.
 
-  - `success`: whether `estimate` is on the success side of `threshold`.
-    Its mean is also the PoS, but with more Monte Carlo error than the
-    mean of `power`.
+  - `success` indicates whether the estimate is on the success side of
+    `threshold`. `pos = mean(success)` with more Monte Carlo error than
+    `mean(power)`.
 
-  Dropped draws (see Description) have `power = NaN` and `success = NA`.
+  Draws excluded from the PoS calculation have `power = NaN` and
+  `success = NA`.
 
 ## Details
 
@@ -227,9 +225,9 @@ Requires `mean1 = mean2 + effect > 0`; for rate ratios prefer
 `poisson_rd_sim()` drops draws that violate this, with a warning, which
 is equivalent to truncating the prior (as with
 [`distributional::dist_truncated()`](https://pkg.mitchelloharawild.com/distributional/reference/dist_truncated.html)).
-`poisson_rd_sim()` additionally allows non-normal priors and uncertainty
-in any parameter, and avoids the plug-in bias of evaluating the standard
-error (SE) at the point `effect` (relevant when `effect_sd` is large).
+`poisson_rd_sim()` evaluates the standard error (SE) at each drawn
+effect. The closed form uses the SE at the prior mean, a plug-in
+approximation that can matter when `effect_sd` is large.
 
 Math is identical to `pos:::.negbin_rd` with `dispersion = 0`; see
 [`negbin_rd()`](https://novonordisk-opensource.github.io/pos/reference/negbin_rd.md)
@@ -247,8 +245,9 @@ for the formula.
 
 Any `poisson_rd_sim()` parameter may be a scalar or a distribution:
 
-- A distributional object, e.g.
-  `distributional::dist_normal(effect, effect_sd)`.
+- A
+  [`distributional`](https://pkg.mitchelloharawild.com/distributional/reference/distributional-package.html)
+  object, e.g. `distributional::dist_normal(effect, effect_sd)`.
 
 - An `RBesT::mix*()` object, e.g.
   [`RBesT::mixnorm()`](https://opensource.nibr.com/RBesT/reference/mixnorm.html),

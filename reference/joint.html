@@ -5,7 +5,7 @@ specified by a per-unit function: a family function such as normal_diff(),
 negbin_rr(), or binom_or(), and units may use different families."><meta property="og:description" content="Computes the joint Probability of Success (PoS), i.e., the probability that
 all success criteria are met across multiple units. Each unit is one test,
 specified by a per-unit function: a family function such as normal_diff(),
-negbin_rr(), or binom_or(), and units may use different families."><meta name="robots" content="noindex, nofollow"></head><body>
+negbin_rr(), or binom_or(), and units may use different families."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -102,7 +102,7 @@ endpoints. Each endpoint (a unit) is a list with a closed-form per-unit function
 <code>effect</code>, <code>effect_sd</code> (<code>0</code> for a known effect), <code>direction</code>, and the family's parameters (plus
 optional <code>n2</code>, <code>alpha</code>, <code>null_value</code>, <code>crit_value</code>). Endpoint names are matched to
 <code>cor_estimate</code>; study names to <code>cor_study</code>. In <code>joint_sim()</code> there is no
-<code>effect_sd</code>; instead any endpoint parameter (including <code>effect</code>) may be a
+<code>effect_sd</code>. Each numeric model parameter (including <code>effect</code>) may be a
 <code>distributional</code> or <code>RBesT::mix*()</code> object encoding uncertainty. A <span class="pkg">bayesmeta</span> fit may be
 supplied as <code>effect</code>; its posterior predictive distribution for a new study
 is used (<code>predict = TRUE</code>).</p>
@@ -126,7 +126,7 @@ otherwise. See Details for how to choose a value.</p></dd>
 <dd><p>Prior correlation between the true effects on different
 endpoints. Same format and scale as <code>cor_estimate</code>. It has no default: it must be
 given when two different endpoints both have an uncertain effect
-(<code>effect_sd &gt; 0</code>, or a <code>distributional</code> <code>effect</code> in <code>joint_sim()</code>), and is
+(<code>effect_sd &gt; 0</code>, or a prior on <code>effect</code> in <code>joint_sim()</code>), and is
 ignored otherwise. See Details for how to choose a value.</p></dd>
 
 
@@ -143,7 +143,8 @@ Details for how to choose a value.</p></dd>
 <dd><p>What to return:</p><ul><li><p><code>"pos"</code> (default): the joint PoS.</p></li>
 <li><p><code>"units"</code>: the PoS of each unit, study and endpoint on its own (see Value).</p></li>
 <li><p><code>"draws"</code> (<code>joint_sim()</code> only): a wide data frame with one row per draw, one column
-per endpoint (the simulated estimate) and a logical <code>success</code> column.</p></li>
+per unit (the simulated estimate, named <code>study_endpoint</code>) and a logical
+<code>success</code> column.</p></li>
 <li><p><code>"draws_long"</code> (<code>joint_sim()</code> only): a tidy long data frame (see Details).</p></li>
 </ul></dd>
 
@@ -189,7 +190,7 @@ where \(\theta_{s,e}\) is the true effect and \(\varepsilon_{s,e}\) is the sampl
 and success is a half-line
 \(\{\hat\theta_{s,e} &lt; c_{s,e}\}\) or \(\{\hat\theta_{s,e} &gt; c_{s,e}\}\),
 where the success threshold \(c_{s,e}\) is the strictest of the two criteria,
-<code>crit_alpha</code> (significance) and <code>crit_value</code> (relevance). Each family function computes it from its Wald SE.</p>
+<code>crit_alpha</code> (significance) and <code>crit_value</code> (relevance). Each family function computes it from its Wald standard error (SE).</p>
 <p>Stacking all present \((s,e)\) units, \(\hat\theta\) is multivariate
 normal with mean \(\delta\) (the assumed <code>effect</code> per unit) and covariance
 $$\Sigma = \Sigma_{\text{prior}} + \Sigma_{\text{samp}}.$$</p>
@@ -270,9 +271,9 @@ which can reach a few percentage points, as in the family functions.
 The correlations act on the latent Gaussian scale, so for strongly
 non-Gaussian priors they approximate the marginal correlation.</p>
 <p>With <code>output = "draws_long"</code> the draws are returned in tidy long form: one row
-per draw \(\times\) endpoint \(\times\) quantity, with columns <code>draw</code>,
-<code>study</code>, <code>endpoint</code>, <code>variable</code>, <code>value</code>, <code>met</code> (did this endpoint meet its
-success threshold?) and <code>success</code> (did all endpoints succeed?). The <code>variable</code>
+per draw \(\times\) unit \(\times\) quantity, with columns <code>draw</code>,
+<code>study</code>, <code>endpoint</code>, <code>variable</code>, <code>value</code>, <code>met</code> (did this unit succeed?)
+and <code>success</code> (did all units succeed?). The <code>variable</code>
 column holds each endpoint's drawn <code>effect</code>, any other parameter that varies
 across draws (i.e. given a <code>distributional</code> prior), and the per-draw <code>se</code>,
 <code>crit_alpha</code>, <code>threshold</code> and <code>estimate</code>. This supports common diagnostics: finding which

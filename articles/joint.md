@@ -90,9 +90,9 @@ success threshold. Two correlations are needed:
   correlated through `cor_estimate`.
 
 **Correlations are on the Wald scale**, irrespective of `direction`.
-Below, `count` improves downwards (rate ratio \< 1), so it correlates
-negatively with the two other endpoints irrespective of what `direction`
-we specify for that endpoint.
+Below, we assume larger benefits tend to occur together. Since only
+`count` improves downwards (rate ratio \< 1), we specify negative
+correlations with it.
 
 ``` r
 
@@ -160,8 +160,8 @@ pos::joint(studies, cor_estimate = 0, cor_effect = 0)  # Efficacy and safety ass
 Studies can have different “ragged” endpoints (`responder` and `count`
 below). Below, two studies share a primary endpoint, and each has its
 own key secondary endpoint. Each endpoint can have its own success
-criteria, and `cor_study` applies to endpoints that are shared
-(`primary` endpoint below):
+criteria. Across studies, the prior correlation is `cor_study` for the
+same endpoint and `cor_study * cor_effect` for different endpoints.
 
 ``` r
 

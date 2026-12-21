@@ -5,9 +5,8 @@ poisson_rd() computes the Probability of Success (PoS) for Poisson count
 outcomes. It is a wrapper around negbin_rd() with dispersion = 0 (no
 overdispersion).
 poisson_rd_n() finds the sample size in group 1 (n1) for a target PoS.
-poisson_rd_sim() is a Monte Carlo version in which any parameter may be a
-distributional or RBesT::mix*() object, and effect may
-also be a bayesmeta fit (see Simulation inputs).
+poisson_rd_sim() averages power over draws from the design prior
+(see Simulation inputs).
 
 "><meta property="og:description" content="
 
@@ -15,11 +14,10 @@ poisson_rd() computes the Probability of Success (PoS) for Poisson count
 outcomes. It is a wrapper around negbin_rd() with dispersion = 0 (no
 overdispersion).
 poisson_rd_n() finds the sample size in group 1 (n1) for a target PoS.
-poisson_rd_sim() is a Monte Carlo version in which any parameter may be a
-distributional or RBesT::mix*() object, and effect may
-also be a bayesmeta fit (see Simulation inputs).
+poisson_rd_sim() averages power over draws from the design prior
+(see Simulation inputs).
 
-"><meta name="robots" content="noindex, nofollow"></head><body>
+"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -84,9 +82,8 @@ also be a bayesmeta fit (see Simulation inputs).
 outcomes. It is a wrapper around <code><a href="negbin_rd.html">negbin_rd()</a></code> with <code>dispersion = 0</code> (no
 overdispersion).</p></li>
 <li><p><code>poisson_rd_n()</code> finds the sample size in group 1 (<code>n1</code>) for a target PoS.</p></li>
-<li><p><code>poisson_rd_sim()</code> is a Monte Carlo version in which any parameter may be a
-<code><a href="https://pkg.mitchelloharawild.com/distributional/reference/distributional-package.html" class="external-link">distributional</a></code> or <code>RBesT::mix*()</code> object, and <code>effect</code> may
-also be a <span class="pkg">bayesmeta</span> fit (see Simulation inputs).</p></li>
+<li><p><code>poisson_rd_sim()</code> averages power over draws from the design prior
+(see Simulation inputs).</p></li>
 </ul></div>
 
     <div class="section level2">
@@ -190,9 +187,10 @@ the only success criterion (no significance requirement).</p></dd>
 
 
 <dt id="arg-plot">plot<a class="anchor" aria-label="anchor" href="#arg-plot"></a></dt>
-<dd><p><code>FALSE</code> (default), <code>TRUE</code>, or a named list configuring the plot. Requires
-scalar inputs. The list may contain regular plot() arguments such as <code>main</code>, <code>xlab</code>, <code>ylab</code>, <code>xlim</code>,
-<code>ylim</code>, <code>yaxt</code>. Additional arguments control <span class="pkg">pos</span> annotations:</p><ul><li><p><code>lines</code>: which reference lines to draw, among <code>"null_value"</code>, <code>"crit_alpha"</code> and
+<dd><p><code>FALSE</code> (default), <code>TRUE</code>, or a named list configuring the plot.
+The closed form requires scalar inputs for plotting. The list passes
+<code>main</code>, <code>xlab</code>, <code>ylab</code>, <code>xlim</code>, <code>ylim</code>, and <code>yaxt</code> to <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>.
+Two further options control <span class="pkg">pos</span> annotations.</p><ul><li><p><code>lines</code>: which reference lines to draw, among <code>"null_value"</code>, <code>"crit_alpha"</code> and
 <code>"crit_value"</code> (default: all). Named elements also relabel the line, e.g.
 <code>c(crit_value = "MCID")</code>. <code>NULL</code> draws none. A fixed success threshold is always drawn
 (dashed black). The criteria <code>crit_alpha</code> and <code>crit_value</code> are dashed and <code>null_value</code> is dotted. In <code>*_sim()</code>, when the success threshold varies across draws, success and failure overlap:
@@ -206,8 +204,8 @@ both). Named elements replace the label word, e.g. <code>c(success = "Target met
 
 
 <dt id="arg-invert">invert<a class="anchor" aria-label="anchor" href="#arg-invert"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, lack of statistical significance is success
-(i.e. <code>1 - PoS</code>). Requires <code>crit_value = null_value</code>. Mainly useful in <code><a href="joint.html">joint()</a></code>
+<dd><p>Logical. If <code>TRUE</code>, the opposite side of the success threshold
+counts as success (<code>1 - PoS</code>). Requires <code>crit_value = null_value</code>. Useful in <code><a href="joint.html">joint()</a></code>
 to get the probability of a specific outcome pattern, e.g. one unit succeeds
 while another fails. <code>plot = TRUE</code> also follows <code>invert</code>.</p></dd>
 
@@ -223,8 +221,8 @@ returned, and a <code>pos</code> above the peak gives an error.</p></dd>
 
 
 <dt id="arg-interval">interval<a class="anchor" aria-label="anchor" href="#arg-interval"></a></dt>
-<dd><p>Numeric vector of length 2 giving the search interval for n1.
-The returned n1 is not rounded.</p></dd>
+<dd><p>Lower and upper search bounds for the group 1 sample size
+(<code>n1</code>). The result is unrounded.</p></dd>
 
 
 <dt id="arg-ndraws">ndraws<a class="anchor" aria-label="anchor" href="#arg-ndraws"></a></dt>
@@ -243,25 +241,26 @@ The returned n1 is not rounded.</p></dd>
 <ul><li><p><code>poisson_rd()</code> returns the PoS as a numeric in 0-1, vectorized over numeric
 arguments (standard R recycling rules apply).</p></li>
 <li><p><code>poisson_rd_n()</code> returns n1 (sample size in group 1).</p></li>
-<li><p><code>poisson_rd_sim()</code> returns a scalar PoS (<code>output = "pos"</code>), or (<code>output = "draws"</code>) a data
-frame with <code>ndraws</code> rows: the drawn parameters (in argument order) plus</p><ul><li><p><code>se</code>: the standard error (SE) of the estimate given the drawn values.</p></li>
-<li><p><code>crit_alpha</code>: the significance criterion</p></li>
-<li><p><code>crit_value</code>: the drawn <code>crit_value</code>, i.e., relevance criterion.</p></li>
-<li><p><code>threshold</code>: the success threshold, i.e., the strictest of <code>crit_alpha</code> and <code>crit_value</code>.</p></li>
-<li><p><code>power</code>: power given the drawn values. Its mean is the PoS.</p></li>
-<li><p><code>estimate</code>: one simulated observed effect estimate, <code>effect + se * rnorm(1)</code>.</p></li>
-<li><p><code>success</code>: whether <code>estimate</code> is on the success side of <code>threshold</code>. Its mean
-is also the PoS, but with more Monte Carlo error than the mean of <code>power</code>.</p></li>
-</ul><p>Dropped draws (see Description) have <code>power = NaN</code> and <code>success = NA</code>.</p></li>
+<li><p><code>poisson_rd_sim()</code> returns a scalar PoS by default. With <code>output = "draws"</code>
+it returns a data frame with <code>ndraws</code> rows. The drawn inputs appear in
+argument order.</p><ul><li><p><code>se</code> is the standard error (SE) of the estimate given the drawn values.</p></li>
+<li><p><code>crit_alpha</code> is the significance criterion.</p></li>
+<li><p><code>crit_value</code> is the relevance criterion.</p></li>
+<li><p><code>threshold</code> is the success threshold, the stricter of the two criteria.</p></li>
+<li><p><code>power</code> is power given the drawn values. <code>pos = mean(power)</code>.</p></li>
+<li><p><code>estimate</code> is a simulated estimate, <code>effect + se * rnorm(1)</code>.</p></li>
+<li><p><code>success</code> indicates whether the estimate is on the success side of <code>threshold</code>.
+<code>pos = mean(success)</code> with more Monte Carlo error than <code>mean(power)</code>.</p></li>
+</ul><p>Draws excluded from the PoS calculation have <code>power = NaN</code> and <code>success = NA</code>.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Requires <code>mean1 = mean2 + effect &gt; 0</code>; for rate ratios prefer <code><a href="poisson_rr.html">poisson_rr()</a></code>.
 <code>poisson_rd_sim()</code> drops draws that violate this, with a warning, which is
 equivalent to truncating the prior (as with <code><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_truncated.html" class="external-link">distributional::dist_truncated()</a></code>).
-<code>poisson_rd_sim()</code> additionally allows non-normal priors and uncertainty in any
-parameter, and avoids the plug-in bias of evaluating the standard error (SE) at the point <code>effect</code>
-(relevant when <code>effect_sd</code> is large).</p>
+<code>poisson_rd_sim()</code> evaluates the standard error
+(SE) at each drawn effect. The closed form uses the SE at the prior mean,
+a plug-in approximation that can matter when <code>effect_sd</code> is large.</p>
 <p>Math is identical to <code>pos:::.negbin_rd</code> with <code>dispersion = 0</code>; see <code><a href="negbin_rd.html">negbin_rd()</a></code> for
 the formula.</p>
     </div>
@@ -275,7 +274,7 @@ the formula.</p>
     <h2 id="simulation-inputs">Simulation inputs<a class="anchor" aria-label="anchor" href="#simulation-inputs"></a></h2>
 
 
-<p>Any <code>poisson_rd_sim()</code> parameter may be a scalar or a distribution:</p><ul><li><p>A <span class="pkg">distributional</span> object, e.g. <code>distributional::dist_normal(effect, effect_sd)</code>.</p></li>
+<p>Any <code>poisson_rd_sim()</code> parameter may be a scalar or a distribution:</p><ul><li><p>A <code><a href="https://pkg.mitchelloharawild.com/distributional/reference/distributional-package.html" class="external-link">distributional</a></code> object, e.g. <code>distributional::dist_normal(effect, effect_sd)</code>.</p></li>
 <li><p>An <code>RBesT::mix*()</code> object, e.g. <code><a href="https://opensource.nibr.com/RBesT/reference/mixnorm.html" class="external-link">RBesT::mixnorm()</a></code>, <code><a href="https://opensource.nibr.com/RBesT/reference/mixbeta.html" class="external-link">RBesT::mixbeta()</a></code>, or a
 meta-analytic-predictive (MAP) prior from <code><a href="https://opensource.nibr.com/RBesT/reference/gMAP.html" class="external-link">RBesT::gMAP()</a></code>.</p></li>
 <li><p>A <span class="pkg">bayesmeta</span> fit as <code>effect</code>. The true effect is then sampled from the

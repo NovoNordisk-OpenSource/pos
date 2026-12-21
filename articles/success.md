@@ -10,8 +10,9 @@ of two criteria:
   `se` the standard error).
 - **Relevance criterion**: the estimate must exceed `crit_value`.
 
-For `direction = "less"`, swap “exceed” for “fall below”. The same
-arguments work for all families. Below we use
+For `direction = "less"`, swap “exceed” for “fall below” and use
+`crit_alpha = null_value - z * se`. The same arguments work for all
+families. Below we use
 [`normal_diff()`](https://novonordisk-opensource.github.io/pos/reference/normal_diff.md)
 throughout.
 

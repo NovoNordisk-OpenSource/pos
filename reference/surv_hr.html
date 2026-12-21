@@ -5,7 +5,7 @@ number of events, so planning on events avoids assumptions on accrual,
 follow-up and dropout."><meta property="og:description" content="Unlike every other family in this package, sample size is given as events
 (events1, events2), not observations: the variance depends only on the
 number of events, so planning on events avoids assumptions on accrual,
-follow-up and dropout."><meta name="robots" content="noindex, nofollow"></head><body>
+follow-up and dropout."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -165,9 +165,10 @@ the only success criterion (no significance requirement).</p></dd>
 
 
 <dt id="arg-plot">plot<a class="anchor" aria-label="anchor" href="#arg-plot"></a></dt>
-<dd><p><code>FALSE</code> (default), <code>TRUE</code>, or a named list configuring the plot. Requires
-scalar inputs. The list may contain regular plot() arguments such as <code>main</code>, <code>xlab</code>, <code>ylab</code>, <code>xlim</code>,
-<code>ylim</code>, <code>yaxt</code>. Additional arguments control <span class="pkg">pos</span> annotations:</p><ul><li><p><code>lines</code>: which reference lines to draw, among <code>"null_value"</code>, <code>"crit_alpha"</code> and
+<dd><p><code>FALSE</code> (default), <code>TRUE</code>, or a named list configuring the plot.
+The closed form requires scalar inputs for plotting. The list passes
+<code>main</code>, <code>xlab</code>, <code>ylab</code>, <code>xlim</code>, <code>ylim</code>, and <code>yaxt</code> to <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>.
+Two further options control <span class="pkg">pos</span> annotations.</p><ul><li><p><code>lines</code>: which reference lines to draw, among <code>"null_value"</code>, <code>"crit_alpha"</code> and
 <code>"crit_value"</code> (default: all). Named elements also relabel the line, e.g.
 <code>c(crit_value = "MCID")</code>. <code>NULL</code> draws none. A fixed success threshold is always drawn
 (dashed black). The criteria <code>crit_alpha</code> and <code>crit_value</code> are dashed and <code>null_value</code> is dotted. In <code>*_sim()</code>, when the success threshold varies across draws, success and failure overlap:
@@ -181,8 +182,8 @@ both). Named elements replace the label word, e.g. <code>c(success = "Target met
 
 
 <dt id="arg-invert">invert<a class="anchor" aria-label="anchor" href="#arg-invert"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, lack of statistical significance is success
-(i.e. <code>1 - PoS</code>). Requires <code>crit_value = null_value</code>. Mainly useful in <code><a href="joint.html">joint()</a></code>
+<dd><p>Logical. If <code>TRUE</code>, the opposite side of the success threshold
+counts as success (<code>1 - PoS</code>). Requires <code>crit_value = null_value</code>. Useful in <code><a href="joint.html">joint()</a></code>
 to get the probability of a specific outcome pattern, e.g. one unit succeeds
 while another fails. <code>plot = TRUE</code> also follows <code>invert</code>.</p></dd>
 
@@ -198,8 +199,8 @@ returned, and a <code>pos</code> above the peak gives an error.</p></dd>
 
 
 <dt id="arg-interval">interval<a class="anchor" aria-label="anchor" href="#arg-interval"></a></dt>
-<dd><p>Numeric vector of length 2 giving the search interval for n1.
-The returned n1 is not rounded.</p></dd>
+<dd><p>Lower and upper search bounds for the number of events
+in group 1 (<code>events1</code>). The result is unrounded.</p></dd>
 
 
 <dt id="arg-ndraws">ndraws<a class="anchor" aria-label="anchor" href="#arg-ndraws"></a></dt>
@@ -218,16 +219,17 @@ The returned n1 is not rounded.</p></dd>
 <ul><li><p><code>surv_hr()</code> returns the PoS as a numeric in 0-1, vectorized over numeric
 arguments (standard R recycling rules apply).</p></li>
 <li><p><code>surv_hr_n()</code> returns <code>events1</code> (number of events in group 1).</p></li>
-<li><p><code>surv_hr_sim()</code> returns a scalar PoS (<code>output = "pos"</code>), or (<code>output = "draws"</code>) a data
-frame with <code>ndraws</code> rows: the drawn parameters (in argument order) plus</p><ul><li><p><code>se</code>: the standard error (SE) of the estimate given the drawn values.</p></li>
-<li><p><code>crit_alpha</code>: the significance criterion</p></li>
-<li><p><code>crit_value</code>: the drawn <code>crit_value</code>, i.e., relevance criterion.</p></li>
-<li><p><code>threshold</code>: the success threshold, i.e., the strictest of <code>crit_alpha</code> and <code>crit_value</code>.</p></li>
-<li><p><code>power</code>: power given the drawn values. Its mean is the PoS.</p></li>
-<li><p><code>estimate</code>: one simulated observed effect estimate, <code>effect + se * rnorm(1)</code>.</p></li>
-<li><p><code>success</code>: whether <code>estimate</code> is on the success side of <code>threshold</code>. Its mean
-is also the PoS, but with more Monte Carlo error than the mean of <code>power</code>.</p></li>
-</ul></li>
+<li><p><code>surv_hr_sim()</code> returns a scalar PoS by default. With <code>output = "draws"</code>
+it returns a data frame with <code>ndraws</code> rows. The drawn inputs appear in
+argument order.</p><ul><li><p><code>se</code> is the standard error (SE) of the estimate given the drawn values.</p></li>
+<li><p><code>crit_alpha</code> is the significance criterion.</p></li>
+<li><p><code>crit_value</code> is the relevance criterion.</p></li>
+<li><p><code>threshold</code> is the success threshold, the stricter of the two criteria.</p></li>
+<li><p><code>power</code> is power given the drawn values. <code>pos = mean(power)</code>.</p></li>
+<li><p><code>estimate</code> is a simulated estimate, <code>effect + se * rnorm(1)</code>.</p></li>
+<li><p><code>success</code> indicates whether the estimate is on the success side of <code>threshold</code>.
+<code>pos = mean(success)</code> with more Monte Carlo error than <code>mean(power)</code>.</p></li>
+</ul><p>Draws excluded from the PoS calculation have <code>power = NaN</code> and <code>success = NA</code>.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -236,17 +238,15 @@ is also the PoS, but with more Monte Carlo error than the mean of <code>power</c
 time-to-event outcomes, using a one-sided Wald z-test on the log-hazard
 ratio.</p></li>
 <li><p><code>surv_hr_n()</code> finds the number of events in group 1 for a target PoS.</p></li>
-<li><p><code>surv_hr_sim()</code> is a Monte Carlo version in which any parameter may be a
-<code><a href="https://pkg.mitchelloharawild.com/distributional/reference/distributional-package.html" class="external-link">distributional</a></code> or <code>RBesT::mix*()</code> object, and <code>effect</code> may
-also be a <span class="pkg">bayesmeta</span> fit (see Simulation inputs).</p></li>
+<li><p><code>surv_hr_sim()</code> averages power over draws from the design prior
+(see Simulation inputs).</p></li>
 </ul><p>Covers the <strong>log-rank test</strong>, <strong>Cox PH score/Wald tests</strong>, and <strong>exponential likelihood
 ratio test</strong>, all asymptotically equivalent under proportional hazards.
 The log-rank test applies only to superiority (<code>null_value = 0</code>); for
 non-inferiority margins, use the Wald test.
 <code>effect</code> is the log-hazard ratio <code>log(HR)</code>. Both <code>null_value</code>
 and <code>crit_value</code> are on the same log scale, e.g. a non-inferiority margin of
-HR = 1.25 is <code>null_value = log(1.25)</code>. <code>surv_hr_sim()</code> additionally allows
-non-normal priors and uncertainty in any parameter.</p>
+HR = 1.25 is <code>null_value = log(1.25)</code>.</p>
 <p>The closed-form solution can be inspected in <code>pos:::.surv_hr</code>. In math notation
 for <code>direction == "less"</code>:
 $$
@@ -283,7 +283,7 @@ the <a href="https://novonordisk-opensource.github.io/pos/articles/survival.html
     <h2 id="simulation-inputs">Simulation inputs<a class="anchor" aria-label="anchor" href="#simulation-inputs"></a></h2>
 
 
-<p>Any <code>surv_hr_sim()</code> parameter may be a scalar or a distribution:</p><ul><li><p>A <span class="pkg">distributional</span> object, e.g. <code>distributional::dist_normal(effect, effect_sd)</code>.</p></li>
+<p>Any <code>surv_hr_sim()</code> parameter may be a scalar or a distribution:</p><ul><li><p>A <code><a href="https://pkg.mitchelloharawild.com/distributional/reference/distributional-package.html" class="external-link">distributional</a></code> object, e.g. <code>distributional::dist_normal(effect, effect_sd)</code>.</p></li>
 <li><p>An <code>RBesT::mix*()</code> object, e.g. <code><a href="https://opensource.nibr.com/RBesT/reference/mixnorm.html" class="external-link">RBesT::mixnorm()</a></code>, <code><a href="https://opensource.nibr.com/RBesT/reference/mixbeta.html" class="external-link">RBesT::mixbeta()</a></code>, or a
 meta-analytic-predictive (MAP) prior from <code><a href="https://opensource.nibr.com/RBesT/reference/gMAP.html" class="external-link">RBesT::gMAP()</a></code>.</p></li>
 <li><p>A <span class="pkg">bayesmeta</span> fit as <code>effect</code>. The true effect is then sampled from the

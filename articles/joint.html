@@ -12,7 +12,6 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Joint PoS across studies and endpoints">
-<meta name="robots" content="noindex, nofollow">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -172,10 +171,9 @@ estimates can still be correlated through
 </ul>
 <div class="warning">
 <p><strong>Correlations are on the Wald scale</strong>, irrespective of
-<code>direction</code>. Below, <code>count</code> improves downwards
-(rate ratio &lt; 1), so it correlates negatively with the two other
-endpoints irrespective of what <code>direction</code> we specify for
-that endpoint.</p>
+<code>direction</code>. Below, we assume larger benefits tend to occur
+together. Since only <code>count</code> improves downwards (rate ratio
+&lt; 1), we specify negative correlations with it.</p>
 </div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Specify endpoints</span></span>
@@ -234,8 +232,9 @@ succeed <em>and</em> the rate of adverse events must not be more than
 <p>Studies can have different “ragged” endpoints (<code>responder</code>
 and <code>count</code> below). Below, two studies share a primary
 endpoint, and each has its own key secondary endpoint. Each endpoint can
-have its own success criteria, and <code>cor_study</code> applies to
-endpoints that are shared (<code>primary</code> endpoint below):</p>
+have its own success criteria. Across studies, the prior correlation is
+<code>cor_study</code> for the same endpoint and
+<code>cor_study * cor_effect</code> for different endpoints.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Specify studies and endpoints</span></span>
 <span><span class="va">studies</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>

@@ -12,7 +12,6 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Defining success">
-<meta name="robots" content="noindex, nofollow">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -108,9 +107,10 @@ error).</li>
 <strong>Relevance criterion</strong>: the estimate must exceed
 <code>crit_value</code>.</li>
 </ul>
-<p>For <code>direction = "less"</code>, swap “exceed” for “fall below”.
-The same arguments work for all families. Below we use
-<code><a href="../reference/normal_diff.html">normal_diff()</a></code> throughout.</p>
+<p>For <code>direction = "less"</code>, swap “exceed” for “fall below”
+and use <code>crit_alpha = null_value - z * se</code>. The same
+arguments work for all families. Below we use <code><a href="../reference/normal_diff.html">normal_diff()</a></code>
+throughout.</p>
 <div class="section level2">
 <h2 id="power-assurance-and-pos">Power, assurance, and PoS<a class="anchor" aria-label="anchor" href="#power-assurance-and-pos"></a>
 </h2>

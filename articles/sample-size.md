@@ -1,11 +1,10 @@
 # Sample size
 
-Every closed-form function has an `_n()` variant that finds the sample
-size for a target Probability of Success (PoS) [(Chuang-Stein,
-2006)](https://doi.org/10.1002/pst.232). It returns `n1`, the sample
-size in group 1 (or `events1` for
+Each `<family>_<measure>()` function has an `*_n()` variant that finds
+the sample size for a target Probability of Success (PoS)
+[(Chuang-Stein, 2006)](https://doi.org/10.1002/pst.232). It returns
+`n1`, the sample size in group 1 (or `events1` for
 [`surv_hr_n()`](https://novonordisk-opensource.github.io/pos/reference/surv_hr.md)).
-Round up.
 
 ``` r
 
@@ -95,7 +94,8 @@ pos::normal_diff_n(effect = 0.3, effect_sd = 0.3, resid_sd = 1, pos = 0.9, direc
 ```
 
 The ceiling is even lower with `crit_value`, since PoS then approaches
-`P(true effect > crit_value)`.
+`P(true effect > crit_value)`. If `effect < crit_value`, PoS can peak
+above this limit and then fall.
 
 ## Sensitivity
 

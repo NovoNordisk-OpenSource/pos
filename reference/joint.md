@@ -45,11 +45,10 @@ joint_sim(
   `direction`, and the family's parameters (plus optional `n2`, `alpha`,
   `null_value`, `crit_value`). Endpoint names are matched to
   `cor_estimate`; study names to `cor_study`. In `joint_sim()` there is
-  no `effect_sd`; instead any endpoint parameter (including `effect`)
-  may be a `distributional` or `RBesT::mix*()` object encoding
-  uncertainty. A bayesmeta fit may be supplied as `effect`; its
-  posterior predictive distribution for a new study is used
-  (`predict = TRUE`).
+  no `effect_sd`. Each numeric model parameter (including `effect`) may
+  be a `distributional` or `RBesT::mix*()` object encoding uncertainty.
+  A bayesmeta fit may be supplied as `effect`; its posterior predictive
+  distribution for a new study is used (`predict = TRUE`).
 
   An endpoint may also set `invert = TRUE` so that the opposite side of
   its success threshold (the other half-line) counts as success. This
@@ -72,8 +71,8 @@ joint_sim(
   Prior correlation between the true effects on different endpoints.
   Same format and scale as `cor_estimate`. It has no default: it must be
   given when two different endpoints both have an uncertain effect
-  (`effect_sd > 0`, or a `distributional` `effect` in `joint_sim()`),
-  and is ignored otherwise. See Details for how to choose a value.
+  (`effect_sd > 0`, or a prior on `effect` in `joint_sim()`), and is
+  ignored otherwise. See Details for how to choose a value.
 
 - cor_study:
 
@@ -94,8 +93,8 @@ joint_sim(
     Value).
 
   - `"draws"` (`joint_sim()` only): a wide data frame with one row per
-    draw, one column per endpoint (the simulated estimate) and a logical
-    `success` column.
+    draw, one column per unit (the simulated estimate, named
+    `study_endpoint`) and a logical `success` column.
 
   - `"draws_long"` (`joint_sim()` only): a tidy long data frame (see
     Details).
@@ -152,7 +151,7 @@ success is a half-line \\\\\hat\theta\_{s,e} \< c\_{s,e}\\\\ or
 \\\\\hat\theta\_{s,e} \> c\_{s,e}\\\\, where the success threshold
 \\c\_{s,e}\\ is the strictest of the two criteria, `crit_alpha`
 (significance) and `crit_value` (relevance). Each family function
-computes it from its Wald SE.
+computes it from its Wald standard error (SE).
 
 Stacking all present \\(s,e)\\ units, \\\hat\theta\\ is multivariate
 normal with mean \\\delta\\ (the assumed `effect` per unit) and
@@ -263,19 +262,18 @@ correlations act on the latent Gaussian scale, so for strongly
 non-Gaussian priors they approximate the marginal correlation.
 
 With `output = "draws_long"` the draws are returned in tidy long form:
-one row per draw \\\times\\ endpoint \\\times\\ quantity, with columns
-`draw`, `study`, `endpoint`, `variable`, `value`, `met` (did this
-endpoint meet its success threshold?) and `success` (did all endpoints
-succeed?). The `variable` column holds each endpoint's drawn `effect`,
-any other parameter that varies across draws (i.e. given a
-`distributional` prior), and the per-draw `se`, `crit_alpha`,
-`threshold` and `estimate`. This supports common diagnostics: finding
-which inputs drive the joint PoS (relate `value` to `success` for a
-chosen `variable`), per-endpoint marginal PoS (`mean(met)` by endpoint),
-spotting the endpoint that fails most often, faceted plots of the
-simulated estimates, and pivoting back to wide form. Constant inputs
-(e.g. a fixed `n1`) are omitted to keep the table focused on what
-varies.
+one row per draw \\\times\\ unit \\\times\\ quantity, with columns
+`draw`, `study`, `endpoint`, `variable`, `value`, `met` (did this unit
+succeed?) and `success` (did all units succeed?). The `variable` column
+holds each endpoint's drawn `effect`, any other parameter that varies
+across draws (i.e. given a `distributional` prior), and the per-draw
+`se`, `crit_alpha`, `threshold` and `estimate`. This supports common
+diagnostics: finding which inputs drive the joint PoS (relate `value` to
+`success` for a chosen `variable`), per-endpoint marginal PoS
+(`mean(met)` by endpoint), spotting the endpoint that fails most often,
+faceted plots of the simulated estimates, and pivoting back to wide
+form. Constant inputs (e.g. a fixed `n1`) are omitted to keep the table
+focused on what varies.
 
 ## Functions
 
