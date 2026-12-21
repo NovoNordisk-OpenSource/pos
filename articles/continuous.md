@@ -101,9 +101,11 @@ negative `effect` and set `direction = "less"`:
 
 ``` r
 
-pos::normal_diff(effect = -5, effect_sd = 2, resid_sd = 12, n1 = 150, direction = "less")
-#> [1] 0.8260828
+pos::normal_diff(effect = -4, effect_sd = 2, resid_sd = 10, n1 = 100, direction = "less", plot = TRUE)
+#> [1] 0.6919578
 ```
+
+![](continuous_files/figure-html/unnamed-chunk-7-1.png)
 
 ## Uncertain nuisance parameters
 
@@ -121,12 +123,18 @@ pos::normal_diff_sim(
   effect = dist_normal(2, 1),
   resid_sd = dist_lognormal(log(3), 0.2),
   n1 = dist_uniform(80, 120),
-  direction = "greater"
+  direction = "greater",
+  plot = TRUE
 )
 #> [1] 0.8483539
 ```
 
-Read more in [Simulation and
+![](continuous_files/figure-html/unnamed-chunk-8-1.png)
+
+The threshold depends on `n1` and `resid_sd`, so it is no longer a
+vertical line. Read more about the interpretation of the plots in
+[Plotting](https://novonordisk-opensource.github.io/pos/articles/plotting.md).
+Read more about what you can do with [Simulation and
 priors](https://novonordisk-opensource.github.io/pos/articles/simulation.md).
 
 ## Sample size

@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -179,8 +179,9 @@ intercept-only model on the differences,
 negative <code>effect</code> and set
 <code>direction = "less"</code>:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">5</span>, effect_sd <span class="op">=</span> <span class="fl">2</span>, resid_sd <span class="op">=</span> <span class="fl">12</span>, n1 <span class="op">=</span> <span class="fl">150</span>, direction <span class="op">=</span> <span class="st">"less"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.8260828</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="op">-</span><span class="fl">4</span>, effect_sd <span class="op">=</span> <span class="fl">2</span>, resid_sd <span class="op">=</span> <span class="fl">10</span>, n1 <span class="op">=</span> <span class="fl">100</span>, direction <span class="op">=</span> <span class="st">"less"</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.6919578</span></span></code></pre></div>
+<p><img src="continuous_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="840"></p>
 </div>
 <div class="section level2">
 <h2 id="uncertain-nuisance-parameters">Uncertain nuisance parameters<a class="anchor" aria-label="anchor" href="#uncertain-nuisance-parameters"></a>
@@ -196,10 +197,16 @@ anywhere between 80 and 120 per arm:</p>
 <span>  effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>  resid_sd <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_lognormal.html" class="external-link">dist_lognormal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span>, <span class="fl">0.2</span><span class="op">)</span>,</span>
 <span>  n1 <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_uniform.html" class="external-link">dist_uniform</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">120</span><span class="op">)</span>,</span>
-<span>  direction <span class="op">=</span> <span class="st">"greater"</span></span>
+<span>  direction <span class="op">=</span> <span class="st">"greater"</span>,</span>
+<span>  plot <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.8483539</span></span></code></pre></div>
-<p>Read more in <a href="simulation.html">Simulation and priors</a>.</p>
+<p><img src="continuous_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="840"></p>
+<p>The threshold depends on <code>n1</code> and <code>resid_sd</code>,
+so it is no longer a vertical line. Read more about the interpretation
+of the plots in <a href="plotting.html">Plotting</a>. Read more about
+what you can do with <a href="simulation.html">Simulation and
+priors</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="sample-size">Sample size<a class="anchor" aria-label="anchor" href="#sample-size"></a>

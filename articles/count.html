@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -148,10 +148,10 @@ i.e., rate times duration. <code>dispersion</code> is the overdispersion
 parameter <span class="math inline">\phi</span> in <span class="math inline">\mathrm{Var}(Y) = \mu + \phi\mu^2</span>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr</a></span><span class="op">(</span></span>
-<span>  effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>,</span>
+<span>  effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>,  <span class="co"># Normal(log(0.7), 0.15)</span></span>
 <span>  mean2 <span class="op">=</span> <span class="fl">1.6</span> <span class="op">*</span> <span class="fl">1</span>,   <span class="co"># Group 2 rate x follow-up time</span></span>
 <span>  dispersion <span class="op">=</span> <span class="fl">0.8</span>,  <span class="co"># Overdispersion phi = 1/theta</span></span>
-<span>  n1 <span class="op">=</span> <span class="fl">150</span>,</span>
+<span>  n1 <span class="op">=</span> <span class="fl">150</span>,          <span class="co"># 150 in each of two groups (n2=n1 by default)</span></span>
 <span>  direction <span class="op">=</span> <span class="st">"less"</span>,</span>
 <span>  plot <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
@@ -198,11 +198,13 @@ overestimates PoS:</p>
 <p>Use <code>crit_value</code> to also require that the observed rate
 reduction exceeds, say, 30%:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, n1 <span class="op">=</span> <span class="fl">150</span>, direction <span class="op">=</span> <span class="st">"less"</span>, crit_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, effect_sd <span class="op">=</span> <span class="fl">0.15</span>, mean2 <span class="op">=</span> <span class="fl">1.6</span>, dispersion <span class="op">=</span> <span class="fl">0.8</span>, n1 <span class="op">=</span> <span class="fl">150</span>, direction <span class="op">=</span> <span class="st">"less"</span>, crit_value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.5</span></span></code></pre></div>
-<p>A less strict <code>crit_value</code> may not change anything,
-because significance already requires a large observed effect in this
-design. The plot above shows the success threshold.</p>
+<p><img src="count_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="840"></p>
+<p>The plot shows that <code>crit_value</code> is now the dominating
+success criterion. A less strict <code>crit_value</code> may not change
+anything, because significance already requires a large observed effect
+in this design.</p>
 <p>For a non-inferiority test with a rate ratio margin of 1.25, use
 <code>null_value = log(1.25)</code>. See <a href="success.html">Defining
 success</a>.</p>
@@ -216,13 +218,18 @@ prior on any parameter:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://pkg.mitchelloharawild.com/distributional/" class="external-link">distributional</a></span><span class="op">)</span></span>
 <span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/negbin_rr.html">negbin_rr_sim</a></span><span class="op">(</span></span>
-<span>  effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, <span class="fl">0.15</span><span class="op">)</span>,</span>
+<span>  effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.7</span><span class="op">)</span>, <span class="fl">0.15</span><span class="op">)</span>,        <span class="co"># Same prior as above</span></span>
 <span>  mean2 <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_lognormal.html" class="external-link">dist_lognormal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1.6</span><span class="op">)</span>, <span class="fl">0.2</span><span class="op">)</span>,       <span class="co"># Group 2 rate centered on 1.6</span></span>
 <span>  dispersion <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_lognormal.html" class="external-link">dist_lognormal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.8</span><span class="op">)</span>, <span class="fl">0.4</span><span class="op">)</span>,  <span class="co"># Overdispersion centered on 0.8</span></span>
 <span>  n1 <span class="op">=</span> <span class="fl">150</span>,</span>
-<span>  direction <span class="op">=</span> <span class="st">"less"</span></span>
+<span>  direction <span class="op">=</span> <span class="st">"less"</span>,</span>
+<span>  plot <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.6308077</span></span></code></pre></div>
+<p><img src="count_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="840"></p>
+<p>Notice how uncertainty in <code>mean2</code> and
+<code>dispersion</code> causes the success threshold to vary. Read more
+about <a href="plotting.html">the interpretation of {pos} plots</a>.</p>
 <p><a href="https://opensource.nibr.com/RBesT/" class="external-link"><code>RBesT</code></a>
 mixtures are accepted too, so meta-analytic-predictive (MAP) priors from
 <code><a href="https://opensource.nibr.com/RBesT/reference/gMAP.html" class="external-link">RBesT::gMAP()</a></code> can be plugged in directly. Here a robust

@@ -57,6 +57,14 @@ pkgdown::build_site(lazy = FALSE)
 devtools::build_manual(path = "dev")
 ```
 
+## AI reviews
+
+See `dev/prompt-*.md` for some review prompts used during development.
+
+Think critically about suggestions. While they often point to real
+issues, not all issues are worth fixing, and there are often better ways
+than AI suggests.
+
 ## Releasing to CRAN
 
 Checklist before releasing to CRAN: \* Update DESCRIPTION, including

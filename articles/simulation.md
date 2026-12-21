@@ -77,6 +77,12 @@ pos::normal_diff_sim(effect = dist_truncated(dist_normal(0.2, 0.2), lower = 0), 
 #> [1] 0.5420102
 ```
 
+If you added `plot = TRUE` you would see a relatively smooth plot with
+density below the effect-truncation at `lower = 0`. That is because the
+plot shows the prior predictive - not the prior itself. Increasing
+`n1 = Inf` more cleanly visualize the prior, albeit with some kernel
+smoothing for plotting.
+
 ## `RBesT` mixtures
 
 [`RBesT`](https://opensource.nibr.com/RBesT/) `mix*()` objects are

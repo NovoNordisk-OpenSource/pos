@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -149,7 +149,9 @@ superiority test:</p>
 <span><span class="co">#&gt; [1] 0.5274266 0.7580644 0.8176907 0.8390961</span></span></code></pre></div>
 <p>Classical power approaches 1 as the sample size grows, while PoS
 levels off below the ceiling:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<details class="fold"><summary>
+Show code
+</summary><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n1</span> <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">n1</span>, <span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fl">0.3</span>, effect_sd <span class="op">=</span> <span class="fl">0.3</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="va">n1</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span>,</span>
 <span>     type <span class="op">=</span> <span class="st">"l"</span>, log <span class="op">=</span> <span class="st">"x"</span>, xaxt <span class="op">=</span> <span class="st">"n"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
@@ -159,7 +161,7 @@ levels off below the ceiling:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">pnorm</a></span><span class="op">(</span><span class="fl">0.3</span> <span class="op">/</span> <span class="fl">0.3</span><span class="op">)</span>, lty <span class="op">=</span> <span class="fl">3</span>, col <span class="op">=</span> <span class="st">"grey40"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"bottomright"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Classical power (effect_sd = 0)"</span>, <span class="st">"PoS (effect_sd = 0.3)"</span>, <span class="st">"PoS ceiling"</span><span class="op">)</span>,</span>
 <span>       lty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"black"</span>, <span class="st">"grey40"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="sample-size_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="840"></p>
+</details><p><img src="sample-size_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="840"></p>
 <p><code>_n()</code> throws an informative error if the target exceeds
 what is achievable:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -247,11 +249,12 @@ correlated (<code>cor_study = 0.7</code>) but not identical:</p>
 The dashed lines mark the smallest total sample size that reaches 80%
 joint PoS:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="va">n_a</span>, <span class="va">n_b</span>, <span class="va">pos_grid</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">hcl.colors</a></span><span class="op">(</span><span class="fl">50</span>, <span class="st">"viridis"</span><span class="op">)</span>, zlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="va">n_a</span>, <span class="va">n_b</span>, <span class="va">pos_grid</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">hcl.colors</a></span><span class="op">(</span><span class="fl">50</span>, <span class="st">"viridis"</span><span class="op">)</span>, zlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, asp <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>      xlab <span class="op">=</span> <span class="st">"Participants per arm, study A"</span>, ylab <span class="op">=</span> <span class="st">"Participants per arm, study B"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/contour.html" class="external-link">contour</a></span><span class="op">(</span><span class="va">n_a</span>, <span class="va">n_b</span>, <span class="va">pos_grid</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.9</span>, by <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>, add <span class="op">=</span> <span class="cn">TRUE</span>, col <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">best</span><span class="op">$</span><span class="va">n_a</span>, h <span class="op">=</span> <span class="va">best</span><span class="op">$</span><span class="va">n_b</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<p><img src="sample-size_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="720"></p>
+<p><img src="sample-size_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="528"></p>
 <p>The contours flatten out to the right: once study A is large, adding
 participants to it barely raises the joint PoS, because study B is the
 bottleneck. The cheapest way to reach 80% gives study B more

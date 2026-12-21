@@ -67,6 +67,8 @@ pos::normal_diff(effect = 0.3, effect_sd = 0.3, resid_sd = 1, n1 = c(100, 1000, 
 Classical power approaches 1 as the sample size grows, while PoS levels
 off below the ceiling:
 
+Show code
+
 ``` r
 
 n1 = 10^seq(1, 5, length.out = 200)
@@ -187,7 +189,8 @@ PoS:
 
 ``` r
 
-image(n_a, n_b, pos_grid, col = hcl.colors(50, "viridis"), zlim = c(0, 1),
+par(mar = c(4, 4, 1, 1))
+image(n_a, n_b, pos_grid, col = hcl.colors(50, "viridis"), zlim = c(0, 1), asp = 1,
       xlab = "Participants per arm, study A", ylab = "Participants per arm, study B")
 contour(n_a, n_b, pos_grid, levels = seq(0.1, 0.9, by = 0.1), add = TRUE, col = "white")
 abline(v = best$n_a, h = best$n_b, lty = 2)

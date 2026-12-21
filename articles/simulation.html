@@ -22,7 +22,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pos</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -160,6 +160,12 @@ harm, truncate the effect prior at zero:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pos</span><span class="fu">::</span><span class="fu"><a href="../reference/normal_diff.html">normal_diff_sim</a></span><span class="op">(</span>effect <span class="op">=</span> <span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_truncated.html" class="external-link">dist_truncated</a></span><span class="op">(</span><span class="fu"><a href="https://pkg.mitchelloharawild.com/distributional/reference/dist_normal.html" class="external-link">dist_normal</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.2</span><span class="op">)</span>, lower <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, resid_sd <span class="op">=</span> <span class="fl">1</span>, n1 <span class="op">=</span> <span class="fl">150</span>, direction <span class="op">=</span> <span class="st">"greater"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.5420102</span></span></code></pre></div>
+<p>If you added <code>plot = TRUE</code> you would see a relatively
+smooth plot with density below the effect-truncation at
+<code>lower = 0</code>. That is because the plot shows the prior
+predictive - not the prior itself. Increasing <code>n1 = Inf</code> more
+cleanly visualize the prior, albeit with some kernel smoothing for
+plotting.</p>
 </div>
 <div class="section level2">
 <h2 id="rbest-mixtures">

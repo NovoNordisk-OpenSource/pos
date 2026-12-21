@@ -26,10 +26,10 @@ times duration. `dispersion` is the overdispersion parameter \phi in
 ``` r
 
 pos::negbin_rr(
-  effect = log(0.7), effect_sd = 0.15,
+  effect = log(0.7), effect_sd = 0.15,  # Normal(log(0.7), 0.15)
   mean2 = 1.6 * 1,   # Group 2 rate x follow-up time
   dispersion = 0.8,  # Overdispersion phi = 1/theta
-  n1 = 150,
+  n1 = 150,          # 150 in each of two groups (n2=n1 by default)
   direction = "less",
   plot = TRUE
 )
@@ -81,13 +81,15 @@ exceeds, say, 30%:
 
 ``` r
 
-pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, n1 = 150, direction = "less", crit_value = log(0.7))
+pos::negbin_rr(effect = log(0.7), effect_sd = 0.15, mean2 = 1.6, dispersion = 0.8, n1 = 150, direction = "less", crit_value = log(0.7), plot = TRUE)
 #> [1] 0.5
 ```
 
-A less strict `crit_value` may not change anything, because significance
-already requires a large observed effect in this design. The plot above
-shows the success threshold.
+![](count_files/figure-html/unnamed-chunk-5-1.png)
+
+The plot shows that `crit_value` is now the dominating success
+criterion. A less strict `crit_value` may not change anything, because
+significance already requires a large observed effect in this design.
 
 For a non-inferiority test with a rate ratio margin of 1.25, use
 `null_value = log(1.25)`. See [Defining
@@ -104,14 +106,21 @@ accepts a prior on any parameter:
 
 library(distributional)
 pos::negbin_rr_sim(
-  effect = dist_normal(log(0.7), 0.15),
+  effect = dist_normal(log(0.7), 0.15),        # Same prior as above
   mean2 = dist_lognormal(log(1.6), 0.2),       # Group 2 rate centered on 1.6
   dispersion = dist_lognormal(log(0.8), 0.4),  # Overdispersion centered on 0.8
   n1 = 150,
-  direction = "less"
+  direction = "less",
+  plot = TRUE
 )
 #> [1] 0.6308077
 ```
+
+![](count_files/figure-html/unnamed-chunk-6-1.png)
+
+Notice how uncertainty in `mean2` and `dispersion` causes the success
+threshold to vary. Read more about [the interpretation of {pos}
+plots](https://novonordisk-opensource.github.io/pos/articles/plotting.md).
 
 [`RBesT`](https://opensource.nibr.com/RBesT/) mixtures are accepted too,
 so meta-analytic-predictive (MAP) priors from
